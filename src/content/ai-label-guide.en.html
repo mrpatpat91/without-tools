@@ -1,0 +1,106 @@
+<article class="ai-guide" data-ai-guide>
+  <header class="ai-guide-hero">
+    <h1>Do I need to label AI images?</h1>
+    <form class="ai-guide-form" data-ai-guide-form>
+      <fieldset class="ki-question">
+        <legend>1. Could the image be mistaken for a real photograph?</legend>
+        <div class="ki-pills">
+          <input class="visually-hidden" id="guide-authenticity-yes" name="guide-authenticity" type="radio" value="yes" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-authenticity-yes">Yes</label>
+          <input class="visually-hidden" id="guide-authenticity-artificial" name="guide-authenticity" type="radio" value="artificial" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-authenticity-artificial">No, clearly artificial</label>
+          <input class="visually-hidden" id="guide-authenticity-unclear" name="guide-authenticity" type="radio" value="unclear" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-authenticity-unclear">Unclear</label>
+        </div>
+      </fieldset>
+      <fieldset class="ki-question">
+        <legend>2. Only technical editing (crop, noise, exposure)?</legend>
+        <div class="ki-pills">
+          <input class="visually-hidden" id="guide-technical-yes" name="guide-technical" type="radio" value="yes" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-technical-yes">Yes</label>
+          <input class="visually-hidden" id="guide-technical-no" name="guide-technical" type="radio" value="no" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-technical-no">No</label>
+        </div>
+      </fieldset>
+      <fieldset class="ki-question">
+        <legend>3. Context?</legend>
+        <div class="ki-pills">
+          <input class="visually-hidden" id="guide-context-public" name="guide-context" type="radio" value="public" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-context-public">Advertising/information</label>
+          <input class="visually-hidden" id="guide-context-artistic" name="guide-context" type="radio" value="artistic" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-context-artistic">Clearly artistic, satirical or fictional</label>
+          <input class="visually-hidden" id="guide-context-private" name="guide-context" type="radio" value="private" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-context-private">Private</label>
+        </div>
+      </fieldset>
+    </form>
+    <div class="ki-assessment-result ai-guide-result" data-ai-guide-result role="status" aria-live="polite">Answer all three questions to see the self-assessment.</div>
+    <a class="btn ai-guide-cta" data-ai-guide-cta href="/en/label-ai-images/" hidden>Label an image and create the PDF record</a>
+  </header>
+
+  <section class="ai-guide-snippet" aria-labelledby="ai-guide-short-answer">
+    <h2 class="visually-hidden" id="ai-guide-short-answer">Short answer</h2>
+    <p><strong>Whether you should visibly label an AI image mainly depends on whether it could look like a real photograph, whether it was only technically edited and the context in which it appears.</strong></p>
+    <ul>
+      <li>Purely personal and non-professional, only minimally technically edited or clearly artificial: metadata could suffice as technical documentation.</li>
+      <li>Clearly artistic, satirical or fictional: a perceivable disclosure in the immediate context could be suitable.</li>
+      <li>Other deceptively realistic publication: an additional visible disclosure could be appropriate.</li>
+    </ul>
+  </section>
+
+  <section class="ai-guide-section">
+    <h2>When is an image a deepfake?</h2>
+    <p>The EU AI Act defines a deepfake as AI-generated or manipulated image, audio or video content that appreciably resembles existing or plausible persons, objects, places, entities or events and would falsely appear authentic or truthful. Not every AI image meets those elements. Context and the foreseeable audience may matter; the first question is only a conservative, simplified proxy.</p>
+  </section>
+
+  <section class="ai-guide-section">
+    <h2>What counts as purely technical editing?</h2>
+    <p>This means minor, non-substantive steps such as cropping, small colour or exposure corrections, sharpening, compression, noise removal, format conversion or dust and red-eye cleanup. Adding or removing people or objects, replacing a face, major relighting or colour changes and composites can go further. If in doubt, “No” is the more conservative answer.</p>
+  </section>
+
+  <section class="ai-guide-section">
+    <h2>What applies to advertising and artistic works?</h2>
+    <p>Advertising or information does not automatically trigger a visible disclosure merely because AI was used. A deceptively realistic image may still fall within the deepfake rules, and a label does not cure misleading advertising. Article 50 provides a less intrusive disclosure regime for evidently artistic, satirical, creative or fictional works, not a blanket exemption. The disclosure should remain perceivable without unnecessarily hampering enjoyment of the work.</p>
+  </section>
+
+  <section class="ai-guide-faq" aria-labelledby="ai-guide-faq-title">
+    <h2 id="ai-guide-faq-title">Frequently asked questions</h2>
+    <article>
+      <h3>Do I need to label AI images?</h3>
+      <p>Not every AI image would automatically need a visible label. Relevant factors could include whether it looks authentic, whether you use it professionally and whether only minor technical edits were made. This path provides only a self-assessment calculated from your answers.</p>
+    </article>
+    <article>
+      <h3>What is the EU AI Act image labelling requirement?</h3>
+      <p>Providers of generative AI systems have machine-readable marking and detection duties, while professional deployers may have to disclose deepfakes clearly and perceivably. Those are different roles and duties. Metadata added by a user can document processing but does not by itself replace a perceivable deepfake disclosure.</p>
+    </article>
+    <article>
+      <h3>What are the EU AI Act disclosure rules for images?</h3>
+      <p>Article 50 applies from 2 August 2026 and covers specific transparency duties rather than every use of AI. Deepfake disclosure should be clear, distinguishable, accessible and perceivable by the first exposure. Content created before that date generally does not have to be labelled retroactively under the Commission Guidelines.</p>
+    </article>
+    <article>
+      <h3>Do I need to label AI-generated content on Instagram?</h3>
+      <p>Article 50 is not limited to a particular platform. Whether an Instagram post is purely personal or professional, and whether its image could be a deepfake, depends on the particular use and audience. Current platform rules should be checked separately.</p>
+    </article>
+  </section>
+
+  <section class="ai-guide-tools" aria-labelledby="ai-guide-tools-title">
+    <h2 id="ai-guide-tools-title">Tools</h2>
+    <p><a href="/en/label-ai-images/">Open the AI labelling tool</a> to carry over your answers, mark an image locally and save the self-assessment record as a PDF. <a href="/en/view-exif/">View EXIF</a> can inspect existing metadata locally.</p>
+  </section>
+
+  <aside class="ai-guide-trust" aria-labelledby="ai-guide-trust-title">
+    <h2 id="ai-guide-trust-title">Legal status and sources</h2>
+    <p><strong>Author:</strong> <a href="/en/imprint/" rel="author">WITHOUT. editorial team</a><br><strong>Published:</strong> <time datetime="2026-08-08">8 August 2026</time><br><strong>Last modified:</strong> <time datetime="2026-08-08">8 August 2026</time></p>
+    <p><strong>As of <time datetime="2026-08-08">8 August 2026</time></strong> · Article 50 of the EU AI Act as amended by Regulation (EU) 2026/1744 (Digital Omnibus) · European Commission Guidelines of 20 July 2026.</p>
+    <p>The Commission Guidelines and questions and answers are non-binding. Only the Court of Justice of the European Union can provide an authoritative interpretation of EU law.</p>
+    <p><strong>Self-assessment, not legal advice.</strong> The classification is based only on your answers and does not replace review by qualified counsel. Responsibility remains with the user, and the law may change. The tool does not assess image content automatically and uses no image recognition or automatic classification.</p>
+    <h3>Legal sources and official guidance</h3>
+    <ul>
+      <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng" target="_blank" rel="noopener noreferrer">Regulation (EU) 2024/1689: Articles 3(60), 50 and 99</a></li>
+      <li><a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng" target="_blank" rel="noopener noreferrer">Regulation (EU) 2026/1744 (Digital Omnibus)</a></li>
+      <li><a href="https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems" target="_blank" rel="noopener noreferrer">European Commission Article 50 Guidelines of 20 July 2026</a></li>
+      <li><a href="https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act" target="_blank" rel="noopener noreferrer">European Commission questions and answers on Article 50</a></li>
+    </ul>
+  </aside>
+</article>
+<script type="application/ld+json" data-ai-guide-schema>{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Do I need to label AI images?","description":"Three questions for a conservative self-assessment about AI image disclosure under Article 50 of the EU AI Act.","inLanguage":"en","datePublished":"2026-08-08","dateModified":"2026-08-08","author":{"@type":"Organization","name":"WITHOUT. editorial team","url":"__IMPRINT_URL__"},"mainEntityOfPage":{"@type":"WebPage","@id":"__CANONICAL_URL__"},"image":"__OG_IMAGE_URL__"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need to label AI images?","acceptedAnswer":{"@type":"Answer","text":"Not every AI image would automatically need a visible label. Relevant factors could include whether it looks authentic, whether you use it professionally and whether only minor technical edits were made. This path provides only a self-assessment calculated from your answers."}},{"@type":"Question","name":"What is the EU AI Act image labelling requirement?","acceptedAnswer":{"@type":"Answer","text":"Providers of generative AI systems have machine-readable marking and detection duties, while professional deployers may have to disclose deepfakes clearly and perceivably. Those are different roles and duties. Metadata added by a user can document processing but does not by itself replace a perceivable deepfake disclosure."}},{"@type":"Question","name":"What are the EU AI Act disclosure rules for images?","acceptedAnswer":{"@type":"Answer","text":"Article 50 applies from 2 August 2026 and covers specific transparency duties rather than every use of AI. Deepfake disclosure should be clear, distinguishable, accessible and perceivable by the first exposure. Content created before that date generally does not have to be labelled retroactively under the Commission Guidelines."}},{"@type":"Question","name":"Do I need to label AI-generated content on Instagram?","acceptedAnswer":{"@type":"Answer","text":"Article 50 is not limited to a particular platform. Whether an Instagram post is purely personal or professional, and whether its image could be a deepfake, depends on the particular use and audience. Current platform rules should be checked separately."}}]}]}</script>

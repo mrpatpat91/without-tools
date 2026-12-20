@@ -1,0 +1,122 @@
+<article class="ai-guide" data-ai-guide>
+  <header class="ai-guide-hero">
+    <h1>Muss ich KI-Bilder kennzeichnen?</h1>
+    <form class="ai-guide-form" data-ai-guide-form>
+      <fieldset class="ki-question">
+        <legend>1. Könnte das Bild für eine echte Aufnahme gehalten werden?</legend>
+        <div class="ki-pills">
+          <input class="visually-hidden" id="guide-authenticity-yes" name="guide-authenticity" type="radio" value="yes" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-authenticity-yes">Ja</label>
+          <input class="visually-hidden" id="guide-authenticity-artificial" name="guide-authenticity" type="radio" value="artificial" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-authenticity-artificial">Nein, erkennbar künstlich</label>
+          <input class="visually-hidden" id="guide-authenticity-unclear" name="guide-authenticity" type="radio" value="unclear" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-authenticity-unclear">Unklar</label>
+        </div>
+      </fieldset>
+      <fieldset class="ki-question">
+        <legend>2. Nur technische Bearbeitung (Zuschnitt, Rauschen, Belichtung)?</legend>
+        <div class="ki-pills">
+          <input class="visually-hidden" id="guide-technical-yes" name="guide-technical" type="radio" value="yes" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-technical-yes">Ja</label>
+          <input class="visually-hidden" id="guide-technical-no" name="guide-technical" type="radio" value="no" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-technical-no">Nein</label>
+        </div>
+      </fieldset>
+      <fieldset class="ki-question">
+        <legend>3. Kontext?</legend>
+        <div class="ki-pills">
+          <input class="visually-hidden" id="guide-context-public" name="guide-context" type="radio" value="public" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-context-public">Werbung/Information</label>
+          <input class="visually-hidden" id="guide-context-artistic" name="guide-context" type="radio" value="artistic" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-context-artistic">Erkennbar künstlerisch, satirisch, fiktional</label>
+          <input class="visually-hidden" id="guide-context-private" name="guide-context" type="radio" value="private" data-ai-guide-answer>
+          <label class="btn ghost small" for="guide-context-private">Privat</label>
+        </div>
+      </fieldset>
+    </form>
+    <div class="ki-assessment-result ai-guide-result" data-ai-guide-result role="status" aria-live="polite">Beantworte alle drei Fragen, um die Selbsteinschätzung zu sehen.</div>
+    <a class="btn ai-guide-cta" data-ai-guide-cta href="/ki-kennzeichnung/" hidden>Bild kennzeichnen und Protokoll erstellen</a>
+  </header>
+
+  <section class="ai-guide-snippet" aria-labelledby="ai-guide-short-answer">
+    <h2 class="visually-hidden" id="ai-guide-short-answer">Kurzantwort</h2>
+    <p><strong>Ob du ein KI-Bild sichtbar kennzeichnen solltest, hängt vor allem davon ab, ob es wie eine echte Aufnahme wirken könnte, ob nur technisch bearbeitet wurde und in welchem Kontext es erscheint.</strong></p>
+    <ul>
+      <li>Ausschließlich persönlich und nicht beruflich, nur geringfügig technisch bearbeitet oder eindeutig künstlich: Metadaten könnten als technische Dokumentation genügen.</li>
+      <li>Erkennbar künstlerisch, satirisch oder fiktional: Ein wahrnehmbarer Hinweis im unmittelbaren Umfeld könnte passen.</li>
+      <li>Sonstige täuschend echt wirkende Veröffentlichung: Zusätzlich könnte ein sichtbarer Hinweis angemessen sein.</li>
+    </ul>
+  </section>
+
+  <section class="ai-guide-section">
+    <h2>Wann gilt ein Bild als Deepfake?</h2>
+    <p>Die KI-VO beschreibt als Deepfake KI-erzeugte oder manipulierte Bild-, Audio- oder Videoinhalte, die existierenden oder plausibel existierenden Personen, Objekten, Orten, Einrichtungen oder Ereignissen merklich ähneln und fälschlich echt oder wahr erscheinen könnten. Nicht jedes KI-Bild erfüllt diese Merkmale. Eine Täuschungsabsicht ist dafür nicht erforderlich. Kontext und das voraussichtliche Publikum können für die Einordnung eine Rolle spielen; die erste Frage bildet diese Einordnung nur konservativ und vereinfacht ab.</p>
+  </section>
+
+  <section class="ai-guide-section">
+    <h2>Was zählt als rein technische Bearbeitung?</h2>
+    <p>Gemeint sind geringfügige, nicht inhaltliche Schritte wie Zuschnitt, kleine Korrekturen an Farbe oder Belichtung, Schärfen, Kompression, Rauschminderung, Formatwechsel oder das Entfernen von Staub und roten Augen. Das Einfügen oder Entfernen von Personen und Objekten, ein Gesichtstausch, starke Licht- oder Farbänderungen und Composings können darüber hinausgehen. Im Zweifel ist „Nein“ die konservativere Antwort.</p>
+  </section>
+
+  <section class="ai-guide-section">
+    <h2>Was gilt für Werbung, was für künstlerische Werke?</h2>
+    <p>Werbung oder Information löst nicht allein wegen ihres Zwecks automatisch eine sichtbare Kennzeichnung aus. Bei täuschend echt wirkenden Inhalten könnte aber eine Deepfake-Offenlegung in Betracht kommen; ein Hinweis heilt keine irreführende Werbung. Für erkennbar künstlerische, satirische, kreative oder fiktionale Werke sieht Art. 50 eine weniger eingreifende Offenlegung vor, nicht pauschal eine Ausnahme. Der Hinweis sollte für das Publikum wahrnehmbar bleiben, ohne den Genuss des Werks unnötig zu stören.</p>
+  </section>
+
+  <section class="ai-guide-faq" aria-labelledby="ai-guide-faq-title">
+    <h2 id="ai-guide-faq-title">Häufige Fragen</h2>
+    <article>
+      <h3>Muss ich KI-Bilder kennzeichnen?</h3>
+      <p>Nicht jedes KI-Bild müsste automatisch sichtbar gekennzeichnet werden. Maßgeblich könnte unter anderem sein, ob der Inhalt wie echt wirkt, ob du ihn beruflich einsetzt und ob nur geringfügig technisch bearbeitet wurde. Die Seite liefert dazu nur eine Selbsteinschätzung aus deinen Antworten.</p>
+    </article>
+    <article>
+      <h3>Gilt die KI-Kennzeichnung ab August 2026?</h3>
+      <p>Art. 50 KI-VO gilt seit dem 2. August 2026. Nach den Kommissions-Leitlinien müssen vor diesem Datum erzeugte oder manipulierte Bilder und Deepfakes nicht rückwirkend gekennzeichnet werden; eine freiwillige Kennzeichnung bleibt möglich. Die Übergangsfrist des Digital Omnibus bis 2. Dezember 2026 betrifft nur bestimmte Anbieterpflichten zur maschinenlesbaren Markierung, nicht allgemein die Offenlegung durch professionelle Betreiber.</p>
+    </article>
+    <article>
+      <h3>Muss ich KI-Bilder auf Instagram kennzeichnen?</h3>
+      <p>Art. 50 ist nicht auf eine bestimmte Plattform beschränkt. Ob eine Veröffentlichung auf Instagram rein persönlich oder professionell erfolgt und ob der Inhalt als Deepfake einzuordnen sein könnte, hängt vom konkreten Einsatz ab. Zusätzliche aktuelle Plattformregeln sind getrennt zu prüfen.</p>
+    </article>
+    <article>
+      <h3>Muss KI-Werbung gekennzeichnet werden?</h3>
+      <p>Werbung ist nicht automatisch allein deshalb kennzeichnungspflichtig, weil KI verwendet wurde. Ein realistisches synthetisches Motiv, das Personen, Produkte oder Ereignisse fälschlich echt erscheinen lassen könnte, kann jedoch eine Offenlegung nahelegen. Andere Regeln zu Werbung und Irreführung gelten unabhängig davon.</p>
+    </article>
+    <article>
+      <h3>Gilt die KI-Kennzeichnung im Online-Shop?</h3>
+      <p>Ein Online-Shop handelt regelmäßig professionell und könnte damit als Betreiber im Sinne der KI-VO einzuordnen sein. Ein rein künstlicher Hintergrund hinter einem echt und zutreffend dargestellten Produkt ist nicht automatisch ein Deepfake. Werden Produktmerkmale oder Nutzungssituationen täuschend echt verändert, kann die Bewertung anders ausfallen.</p>
+    </article>
+    <article>
+      <h3>Wann besteht eine Deepfake-Kennzeichnungspflicht?</h3>
+      <p>Für professionelle Betreiber kann eine Offenlegung in Betracht kommen, wenn ein KI-erzeugter oder manipulierter Inhalt die Merkmale eines Deepfakes erfüllt. Sie müsste klar, unterscheidbar, zugänglich und spätestens beim ersten Kontakt wahrnehmbar sein. Maschinenlesbare Metadaten allein ersetzen diese sichtbare Offenlegung nicht.</p>
+    </article>
+    <article>
+      <h3>Wie sollten Unternehmen KI-generierte Bilder kennzeichnen?</h3>
+      <p>Unternehmen als Betreiber sollten zuerst Rolle, Inhalt, Einsatz und Publikum dokumentieren. Bei einem Deepfake könnte zusätzlich zu maschinenlesbaren Informationen ein wahrnehmbarer Hinweis erforderlich sein; bei erkennbar künstlerischen Werken könnte ein Hinweis im unmittelbaren Umfeld genügen. Das Werkzeug erstellt dafür eine technische Markierung und ein Protokoll der eigenen Selbsteinschätzung, keinen Konformitätsnachweis.</p>
+    </article>
+    <article>
+      <h3>Welche Bußgelder kann fehlende KI-Kennzeichnung auslösen?</h3>
+      <p>Art. 99 KI-VO sieht für bestimmte Verstöße gegen Transparenzpflichten bei Unternehmen als Höchstmaß bis zu 15 Millionen Euro oder 3 Prozent des weltweiten Vorjahresumsatzes vor, je nachdem, welcher Wert höher ist; für kleine und mittlere Unternehmen sowie Start-ups gilt der niedrigere Wert. Das ist kein automatisches Bußgeld pro Bild. Behörden berücksichtigen Umstände und Verhältnismäßigkeit; dieses Werkzeug kann kein Risiko oder Bußgeld berechnen.</p>
+    </article>
+  </section>
+
+  <section class="ai-guide-tools" aria-labelledby="ai-guide-tools-title">
+    <h2 id="ai-guide-tools-title">Werkzeuge</h2>
+    <p><a href="/ki-kennzeichnung/">KI-Kennzeichnung öffnen</a>, um die Antworten zu übernehmen, ein Bild lokal zu markieren und das Protokoll der Selbsteinschätzung als PDF zu speichern. Mit <a href="/exif-anzeigen/">EXIF anzeigen</a> kannst du vorhandene Metadaten lokal prüfen.</p>
+  </section>
+
+  <aside class="ai-guide-trust" aria-labelledby="ai-guide-trust-title">
+    <h2 id="ai-guide-trust-title">Rechtsstand und Quellen</h2>
+    <p><strong>Autor:</strong> <a href="/impressum/" rel="author">WITHOUT. Redaktion</a><br><strong>Veröffentlicht:</strong> <time datetime="2026-08-08">8. August 2026</time><br><strong>Zuletzt geändert:</strong> <time datetime="2026-08-08">8. August 2026</time></p>
+    <p><strong>Stand: <time datetime="2026-08-08">8. August 2026</time></strong> · Art. 50 KI-VO in der durch Verordnung (EU) 2026/1744 (Digital Omnibus) geänderten Fassung · Leitlinien der Europäischen Kommission vom 20. Juli 2026.</p>
+    <p>Die Leitlinien und Fragen-und-Antworten der Kommission sind nicht bindend. Eine verbindliche Auslegung des EU-Rechts obliegt dem Gerichtshof der Europäischen Union.</p>
+    <p><strong>Selbsteinschätzung, keine Rechtsberatung.</strong> Die Einordnung beruht ausschließlich auf deinen Angaben. Sie ersetzt keine anwaltliche Prüfung. Verantwortung und Freigabe bleiben beim Anwender; die Rechtslage kann sich ändern. Das Werkzeug bewertet den Bildinhalt nicht automatisch und nutzt weder Bilderkennung noch Auto-Klassifikation.</p>
+    <h3>Rechtsquellen und amtliche Hinweise</h3>
+    <ul>
+      <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/deu" target="_blank" rel="noopener noreferrer">KI-Verordnung (EU) 2024/1689: Art. 3 Nr. 60, Art. 50 und Art. 99</a></li>
+      <li><a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/deu" target="_blank" rel="noopener noreferrer">Verordnung (EU) 2026/1744 (Digital Omnibus)</a></li>
+      <li><a href="https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems" target="_blank" rel="noopener noreferrer">Leitlinien der Europäischen Kommission zu Art. 50 vom 20. Juli 2026</a></li>
+      <li><a href="https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act" target="_blank" rel="noopener noreferrer">Fragen und Antworten der Europäischen Kommission zu Art. 50</a></li>
+    </ul>
+  </aside>
+</article>
+<script type="application/ld+json" data-ai-guide-schema>{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Muss ich KI-Bilder kennzeichnen?","description":"Drei Fragen für eine konservative Selbsteinschätzung zur Kennzeichnung von KI-Bildern nach Art. 50 KI-VO.","inLanguage":"de-DE","datePublished":"2026-08-08","dateModified":"2026-08-08","author":{"@type":"Organization","name":"WITHOUT. Redaktion","url":"__IMPRINT_URL__"},"mainEntityOfPage":{"@type":"WebPage","@id":"__CANONICAL_URL__"},"image":"__OG_IMAGE_URL__"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Muss ich KI-Bilder kennzeichnen?","acceptedAnswer":{"@type":"Answer","text":"Nicht jedes KI-Bild müsste automatisch sichtbar gekennzeichnet werden. Maßgeblich könnte unter anderem sein, ob der Inhalt wie echt wirkt, ob du ihn beruflich einsetzt und ob nur geringfügig technisch bearbeitet wurde. Die Seite liefert dazu nur eine Selbsteinschätzung aus deinen Antworten."}},{"@type":"Question","name":"Gilt die KI-Kennzeichnung ab August 2026?","acceptedAnswer":{"@type":"Answer","text":"Art. 50 KI-VO gilt seit dem 2. August 2026. Nach den Kommissions-Leitlinien müssen vor diesem Datum erzeugte oder manipulierte Bilder und Deepfakes nicht rückwirkend gekennzeichnet werden; eine freiwillige Kennzeichnung bleibt möglich. Die Übergangsfrist des Digital Omnibus bis 2. Dezember 2026 betrifft nur bestimmte Anbieterpflichten zur maschinenlesbaren Markierung, nicht allgemein die Offenlegung durch professionelle Betreiber."}},{"@type":"Question","name":"Muss ich KI-Bilder auf Instagram kennzeichnen?","acceptedAnswer":{"@type":"Answer","text":"Art. 50 ist nicht auf eine bestimmte Plattform beschränkt. Ob eine Veröffentlichung auf Instagram rein persönlich oder professionell erfolgt und ob der Inhalt als Deepfake einzuordnen sein könnte, hängt vom konkreten Einsatz ab. Zusätzliche aktuelle Plattformregeln sind getrennt zu prüfen."}},{"@type":"Question","name":"Muss KI-Werbung gekennzeichnet werden?","acceptedAnswer":{"@type":"Answer","text":"Werbung ist nicht automatisch allein deshalb kennzeichnungspflichtig, weil KI verwendet wurde. Ein realistisches synthetisches Motiv, das Personen, Produkte oder Ereignisse fälschlich echt erscheinen lassen könnte, kann jedoch eine Offenlegung nahelegen. Andere Regeln zu Werbung und Irreführung gelten unabhängig davon."}},{"@type":"Question","name":"Gilt die KI-Kennzeichnung im Online-Shop?","acceptedAnswer":{"@type":"Answer","text":"Ein Online-Shop handelt regelmäßig professionell und könnte damit als Betreiber im Sinne der KI-VO einzuordnen sein. Ein rein künstlicher Hintergrund hinter einem echt und zutreffend dargestellten Produkt ist nicht automatisch ein Deepfake. Werden Produktmerkmale oder Nutzungssituationen täuschend echt verändert, kann die Bewertung anders ausfallen."}},{"@type":"Question","name":"Wann besteht eine Deepfake-Kennzeichnungspflicht?","acceptedAnswer":{"@type":"Answer","text":"Für professionelle Betreiber kann eine Offenlegung in Betracht kommen, wenn ein KI-erzeugter oder manipulierter Inhalt die Merkmale eines Deepfakes erfüllt. Sie müsste klar, unterscheidbar, zugänglich und spätestens beim ersten Kontakt wahrnehmbar sein. Maschinenlesbare Metadaten allein ersetzen diese sichtbare Offenlegung nicht."}},{"@type":"Question","name":"Wie sollten Unternehmen KI-generierte Bilder kennzeichnen?","acceptedAnswer":{"@type":"Answer","text":"Unternehmen als Betreiber sollten zuerst Rolle, Inhalt, Einsatz und Publikum dokumentieren. Bei einem Deepfake könnte zusätzlich zu maschinenlesbaren Informationen ein wahrnehmbarer Hinweis erforderlich sein; bei erkennbar künstlerischen Werken könnte ein Hinweis im unmittelbaren Umfeld genügen. Das Werkzeug erstellt dafür eine technische Markierung und ein Protokoll der eigenen Selbsteinschätzung, keinen Konformitätsnachweis."}},{"@type":"Question","name":"Welche Bußgelder kann fehlende KI-Kennzeichnung auslösen?","acceptedAnswer":{"@type":"Answer","text":"Art. 99 KI-VO sieht für bestimmte Verstöße gegen Transparenzpflichten bei Unternehmen als Höchstmaß bis zu 15 Millionen Euro oder 3 Prozent des weltweiten Vorjahresumsatzes vor, je nachdem, welcher Wert höher ist; für kleine und mittlere Unternehmen sowie Start-ups gilt der niedrigere Wert. Das ist kein automatisches Bußgeld pro Bild. Behörden berücksichtigen Umstände und Verhältnismäßigkeit; dieses Werkzeug kann kein Risiko oder Bußgeld berechnen."}}]}]}</script>

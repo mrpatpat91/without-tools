@@ -1,0 +1,6 @@
+# Browser-Agenten und Crawler sind bewusst willkommen.
+# Keine Bot-Erkennung und kein CAPTCHA.
+User-agent: *
+Allow: /
+
+Sitemap: https://without.tools/sitemap.xml

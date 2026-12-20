@@ -1,0 +1,30 @@
+From e0b66cad282043d4377cea5269083f17771b6dfc Mon Sep 17 00:00:00 2001
+From: WITHOUT. build process
+Subject: [PATCH] Do not promote newer Emscripten warnings in the WASM build
+
+ONNX Runtime v1.21.0 sets COMPILE_WARNING_AS_ERROR on every internal target.
+The only locally available Emscripten toolchain is 6.0.6, newer than the
+v1.21.0 build matrix. It emits new deprecation and unused-template warnings
+from pinned third-party headers which prevent a build but do not describe a
+runtime defect. Keep warnings enabled and do not turn them into errors.
+
+This build-only patch makes no functional or security change to ONNX Runtime.
+It is released under ONNX Runtime's MIT licence.
+
+---
+ cmake/CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cmake/CMakeLists.txt b/cmake/CMakeLists.txt
+index 2714e6f..8188e2b 100644
+--- a/cmake/CMakeLists.txt
++++ b/cmake/CMakeLists.txt
+@@ -1140,7 +1140,7 @@ function(onnxruntime_set_compile_flags target_name)
+       target_compile_definitions(${target_name} PRIVATE ENABLE_ATEN)
+     endif()
+ 
+-    set_target_properties(${target_name} PROPERTIES COMPILE_WARNING_AS_ERROR ON)
++    set_target_properties(${target_name} PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
+     if (onnxruntime_USE_CUDA)
+       # Suppress a "conversion_function_not_usable" warning in gsl/span
+       target_compile_options(${target_name} PRIVATE "$<$<COMPILE_LANGUAGE:CUDA>:SHELL:-Xcudafe \"--diag_suppress=conversion_function_not_usable\">")

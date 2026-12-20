@@ -1,0 +1,11 @@
+# Deterministic configuration record for the controlled replacement build.
+ffmpeg-wasm-commit=71aa99d37c02a7b4c435275ca9ef50e612f6efa1
+ffmpeg-commit=4729204c17f756e186d622060088371d10b34f7e
+emsdk-image=emscripten/emsdk:3.1.40@sha256:c1e807a6e03ac5bd5b37bae2ace3c46c08579e2ddeb951037a3b8dac7067f2cc
+emscripten-version=3.1.40
+emscripten-source-commit=5c27e79dd0a9c4e27ef2326841698cdd4f6b5784
+build-platform=linux/amd64
+build-jobs-per-component=2
+ffmpeg-mode=single-thread (FFMPEG_ST=yes)
+ffmpeg-configure=--target-os=none --arch=x86_32 --enable-cross-compile --disable-asm --disable-stripping --disable-programs --disable-doc --disable-debug --disable-runtime-cpudetect --disable-autodetect --nm=emnm --ar=emar --ranlib=emranlib --cc=emcc --cxx=em++ --objcc=emcc --dep-cc=emcc --extra-cflags=$CFLAGS --extra-cxxflags=$CXXFLAGS --disable-pthreads --disable-w32threads --disable-os2threads --enable-gpl --enable-libx264 --enable-libvpx --enable-libmp3lame --enable-libopus --enable-zlib
+ffmpeg-wasm-link=emcc src/fftools/{cmdutils,ffmpeg,ffmpeg_filter,ffmpeg_hw,ffmpeg_mux,ffmpeg_opt,opt_common,ffprobe}.c -lavcodec -lavdevice -lavfilter -lavformat -lavutil -lpostproc -lswresample -lswscale -lx264 -lvpx -lmp3lame -lopus -lz

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1568" height="1003" viewBox="0 0 1568 1003">
+  <rect width="1568" height="1003" fill="#F7F6F2"/>
+  <g stroke="#E2DFD7" stroke-width="1.5" fill="none">
+    <path d="M0 128h1568M880 128v875"/>
+  </g>
+  <!-- Top Bar -->
+  <text x="72" y="82" fill="#111318" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5">WITHOUT<tspan fill="#0F766E">.</tspan></text>
+  <rect x="312" y="42" width="112" height="46" rx="23" fill="#E6F4F1"/>
+  <text x="368" y="73" fill="#0B5A54" font-family="Menlo, Monaco, Consolas, monospace" font-size="24" font-weight="700" text-anchor="middle">0 KB</text>
+  <rect x="1320" y="40" width="176" height="50" rx="14" fill="#FFFFFF" stroke="#C9C4B8" stroke-width="2"/>
+  <text x="1408" y="73" fill="#111318" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">without.tools</text>
+
+  <!-- Left Hero Column -->
+  <rect x="72" y="210" width="444" height="52" rx="26" fill="#E6F4F1"/>
+  <text x="294" y="244" fill="#0B5A54" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">PRÜF ES SELBST: WLAN AUS</text>
+
+  <text x="72" y="388" fill="#111318" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="96" font-weight="800" letter-spacing="-3.5">85 lokale</text>
+  <text x="72" y="494" fill="#111318" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="96" font-weight="800" letter-spacing="-3.5">Browser-Tools.</text>
+
+  <text x="72" y="582" fill="#5D626E" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="33" font-weight="600">Drop Anything · 0 KB Upload · Offline nutzbar</text>
+  <text x="72" y="636" fill="#5D626E" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="27" font-weight="400">PDFs, Bilder, Video, Audio &amp; Tabellen direkt auf deinem Gerät.</text>
+
+  <!-- Bottom Pill -->
+  <rect x="72" y="742" width="738" height="96" rx="48" fill="#111318"/>
+  <text x="441" y="802" fill="#F7F6F2" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle">100 % Kostenlos  ·  Kein Konto  ·  0 KB Upload</text>
+
+  <!-- Right Product Preview Card -->
+  <rect x="928" y="182" width="568" height="752" rx="30" fill="#FFFFFF" stroke="#C9C4B8" stroke-width="2"/>
+  <circle cx="968" cy="222" r="8" fill="#E2DFD7"/>
+  <circle cx="996" cy="222" r="8" fill="#E2DFD7"/>
+  <circle cx="1024" cy="222" r="8" fill="#E2DFD7"/>
+  <text x="1460" y="229" fill="#0B5A54" font-family="Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="700" text-anchor="end">LOKALER WORKSPACE</text>
+  <line x1="928" y1="254" x2="1496" y2="254" stroke="#E2DFD7" stroke-width="1.5"/>
+
+  <!-- Drop Anything Preview -->
+  <rect x="960" y="284" width="504" height="236" rx="22" fill="#F7F6F2" stroke="#0F766E" stroke-width="2.5" stroke-dasharray="10 8"/>
+  <rect x="1180" y="314" width="64" height="64" rx="18" fill="#E6F4F1"/>
+  <path d="M1212 358v-24M1200 346l12-12 12 12" fill="none" stroke="#0B5A54" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1212" y="422" fill="#111318" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="800" text-anchor="middle">Drop Anything</text>
+  <text x="1212" y="456" fill="#5D626E" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="19" text-anchor="middle">Sofortige Werkzeug-Auswahl · Datei lädt automatisch</text>
+  <!-- Format Chips -->
+  <g font-family="Menlo, Monaco, Consolas, monospace" font-size="16" font-weight="700" text-anchor="middle">
+    <rect x="992" y="476" width="68" height="28" rx="14" fill="#FFFFFF" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="1026" y="496" fill="#5D626E">PDF</text>
+    <rect x="1070" y="476" width="84" height="28" rx="14" fill="#FFFFFF" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="1112" y="496" fill="#5D626E">HEIC</text>
+    <rect x="1164" y="476" width="76" height="28" rx="14" fill="#FFFFFF" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="1202" y="496" fill="#5D626E">MP4</text>
+    <rect x="1250" y="476" width="76" height="28" rx="14" fill="#FFFFFF" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="1288" y="496" fill="#5D626E">MP3</text>
+    <rect x="1336" y="476" width="96" height="28" rx="14" fill="#FFFFFF" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="1384" y="496" fill="#5D626E">CSV/ZIP</text>
+  </g>
+
+  <!-- 6 Featured Tool Tiles inside Preview -->
+  <g font-family="-apple-system, Helvetica Neue, Arial, sans-serif">
+    <rect x="960" y="548" width="242" height="106" rx="18" fill="#F7F6F2" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="984" y="592" fill="#111318" font-size="22" font-weight="700">PDF schwärzen</text>
+    <text x="984" y="624" fill="#5D626E" font-size="16">Textebene lokal entfernen</text>
+
+    <rect x="1222" y="548" width="242" height="106" rx="18" fill="#F7F6F2" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="1246" y="592" fill="#111318" font-size="22" font-weight="700">Lokal-OCR</text>
+    <text x="1246" y="624" fill="#5D626E" font-size="16">Tesseract WASM</text>
+
+    <rect x="960" y="672" width="242" height="106" rx="18" fill="#F7F6F2" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="984" y="716" fill="#111318" font-size="22" font-weight="700">Sprachmemo</text>
+    <text x="984" y="748" fill="#5D626E" font-size="16">Offline Whisper-Modell</text>
+
+    <rect x="1222" y="672" width="242" height="106" rx="18" fill="#F7F6F2" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="1246" y="716" fill="#111318" font-size="22" font-weight="700">KI-Upscale 2×</text>
+    <text x="1246" y="748" fill="#5D626E" font-size="16">AMD SESR ONNX</text>
+
+    <rect x="960" y="796" width="242" height="106" rx="18" fill="#F7F6F2" stroke="#E2DFD7" stroke-width="1.5"/>
+    <text x="984" y="840" fill="#111318" font-size="22" font-weight="700">Ausweiskopie</text>
+    <text x="984" y="872" fill="#5D626E" font-size="16">Felder sicher abdecken</text>
+
+    <rect x="1222" y="796" width="242" height="106" rx="18" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.5"/>
+    <text x="1246" y="840" fill="#0B5A54" font-size="22" font-weight="700">EU KI-VO Label</text>
+    <text x="1246" y="872" fill="#0B5A54" font-size="16">Art. 50 + PDF-Protokoll</text>
+  </g>
+</svg>

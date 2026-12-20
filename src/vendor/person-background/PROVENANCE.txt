@@ -1,0 +1,104 @@
+WITHOUT. local prominent-person background removal
+===============================================
+
+This directory is the reviewed, vendored model subset for the productive local
+web route. It does not contain MediaPipe JavaScript, MediaPipe WASM, ONNX,
+Eigen, an MPL component, a remote model URL, or a model cache.
+
+Model semantics and license
+---------------------------
+
+Google's unchanged "Model Card MediaPipe Selfie Segmentation" is stored as
+MODEL_CARD.pdf (SHA-256 ef2e8d350891ba71699ac1e079658e697fc8d48c0f9253922990e907ecdade60).
+It declares Apache License 2.0, takes 256x256 RGB general-model input and
+returns a person/background mask. It is for prominent humans, not objects or
+products. It may include multiple people of similar scale and can miss thin
+features such as fingers; it is not pixel-perfect and is not used for identity,
+surveillance, safety or life-critical decisions.
+
+Canonical immutable model artifacts downloaded from the official TF Hub URLs:
+
+general archive SHA-256: a5d7ce9e943580c6e5879013a3fb4786d4807d6af70debf569373fc01f91049c
+general model.json: https://tfhub.dev/mediapipe/tfjs-model/selfie_segmentation/general/1/model.json?tfjs-format=file
+  119532 bytes; SHA-256 5e565b8b98f68cbab0a2647dee1141a9f6d6c2216800888bda1ff84e8e29bcc6
+general group1-shard1of1.bin:
+  212900 bytes; SHA-256 a20335f8a7fc4aa51d4911252611344c4c240dfd10a3ea2a99e1285e27b338cb
+
+Runtime closure
+---------------
+
+The adapter is an attributed, small adaptation of the Apache-2.0 TFJS Selfie
+Segmentation preprocessing/postprocessing at tensorflow/tfjs-models commit
+dd5f6ac96e71b7994647534975cbfb614097b8f3. It only uses runtime:'tfjs'
+semantics, never its MediaPipe peer branch. The direct runtime packages are
+@tensorflow/tfjs-core, @tensorflow/tfjs-converter and
+@tensorflow/tfjs-backend-webgl at 4.22.0 from tensorflow/tfjs commit
+e5d5e9371ed1fd0a4df6d7cd0b947d2a820cefd7, Apache-2.0.
+
+The productive route's source and fixed asset manifest are checked to reject
+MediaPipe/selfie runtime identifiers, remote model URLs, .wasm, Eigen/MPL and
+dynamic Function/eval. The separate emitted-bundle audit remains mandatory for
+every production build that publishes this route.
+
+TFJS 4.22.0 emits seven non-executable source/diagnostic references in its
+WebGL/converter chunks. Before Rollup calculates the content hash, the build
+replaces only the `https://` prefix of these complete literals with `[source]`:
+https://www.shadertoy.com/view/4djSRW,
+https://github.com/tensorflow/tfjs/issues/1735,
+https://github.com/tensorflow/tfjs/issues/5447,
+https://arxiv.org/abs/1706.02515,
+https://github.com/tensorflow/tfjs/issues, and
+https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API. The first four are
+GLSL comments; the fifth and sixth are Error/argument-validation help text.
+The seventh is Vite/Rolldown's static CommonJS-environment Error help text:
+https://rolldown.rs/in-depth/bundling-cjs#require-external-modules.
+The transform requires exactly one occurrence of each and rejects every other
+HTTP(S) literal from the route closure; these original attribution references
+remain here rather than becoming executable delivery URLs.
+
+The manifest audit classifies the single `index.html` entry and its static
+imports as the existing app shell. That shell is still checked for forbidden
+runtime packages, dynamic execution and literal HTTP(S) network sinks, but its
+pre-existing product/schema links are not treated as person-route URLs. The
+selected background entry and every non-shell static or dynamic descendant must
+contain no HTTP(S) literals at all. Shell router edges to sibling tools are not
+background dependencies and are fail-closed excluded by manifest role tests.
+The WebGL backend is intentionally main-thread only: Safari/WebKit worker-WebGL
+support is not assumed. The UI yields on awaited decode/model/tensor/export work,
+supports cancellation and suppresses stale results. WebGL mask readback itself
+cannot be interrupted; a cancellation during it discards its result and releases
+the tensor, model and context-loss listener before controls are re-enabled.
+
+Resource envelope
+-----------------
+
+Raw input is limited to 50 MiB. Decoder-time source limits are 8,192 pixels per
+edge and 50 MP; orientation-normalized working images are at most 4,096 pixels
+per edge and 16 MP. The decoded ImageBitmap is disposed immediately after the
+source canvas is made. Canvas2D first distorts the full image into a dedicated
+256x256 model canvas; TFJS never converts the full-resolution source into a
+tensor. Its interpolation can differ slightly from the pinned upstream
+`tf.image.transform` pixel centers, an intentional bounded-memory soft-edge
+tradeoff. The runtime reads back only the 256x256 channel-1 mask
+(about 256 KiB), turns it into a tiny alpha canvas and applies it with Canvas
+destination-in. It does not materialize a full-resolution Float32 mask or read
+source pixels into an ImageData buffer. The retained application-buffer budget
+is 224 MiB: source/output RGBA canvases (8 bytes per working pixel), a 64 MiB
+PNG Blob envelope, 16 MiB TFJS headroom and the tiny mask. A selected 16 MP
+image estimates below 208 MiB. Browser PNG encoder scratch memory is browser
+owned and cannot be hard-sandboxed by JavaScript; this route uses `toBlob` with
+a timeout/failure path and deliberately has no data-URL fallback.
+
+Mask alpha is thresholded at 256x256 before Canvas applies its normal bilinear
+upscale. This deliberately bounds memory, but differs slightly at soft edges
+from an unbounded full-resolution probability resize followed by thresholding.
+The UI presents the resulting hair/soft-edge limitation honestly. A foreground
+mask under 1% of the model plane is rejected as not prominent, so small or
+distant people can be refused rather than enlarged into a misleading artifact.
+
+Release validation includes a deterministic synthetic model-execution check
+plus a production-bundle Chrome/SwiftShader smoke using the separately stored
+licensed positive and negative fixtures. It verifies local model gating,
+cancellation, replacement, alpha output and no external/CSP requests;
+WebKit/Safari remains a separate device-validation gap. Neither fixture is
+shipped in dist.

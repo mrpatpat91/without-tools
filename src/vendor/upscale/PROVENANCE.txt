@@ -1,0 +1,43 @@
+Asset: sesr_nchw_fp32.onnx
+Publisher: AMD
+Model repository: https://huggingface.co/amd/ryzenai-sesr
+Pinned revision: bad8fad865bfb9cc88f72818c7079c6667de4d51
+Exact artifact URL: https://huggingface.co/amd/ryzenai-sesr/resolve/bad8fad865bfb9cc88f72818c7079c6667de4d51/sesr_nchw_fp32.onnx?download=true
+Artifact SHA-256: 4b686864a8b17cf9aaad0d787f7b7a133c95317f408cac5204701d7291199711
+Model-card URL: https://huggingface.co/amd/ryzenai-sesr/raw/bad8fad865bfb9cc88f72818c7079c6667de4d51/README.md
+Vendored model-card SHA-256: 8c4e9a98d0897a1603903917e68a2127840dc4f116838b846000a84a81be94f1
+License: Apache-2.0, declared by AMD in the pinned model-card metadata; exact
+license text is vendored at licenses/LICENSE-AMD-RyzenAI-SESR-Apache-2.0.txt
+
+Model contract verified from the pinned ONNX graph:
+- float32 NCHW input `input.1`: [1, 3, 256, 256]
+- float32 NCHW output `40`: [1, 3, 512, 512]
+- ONNX opset 19; Identity, Conv, Add, Relu and DepthToSpace only
+- RGB values are supplied in the literal 0…255 range and output is clamped to
+  0…255 before canvas export.
+
+Runtime: onnxruntime-web 1.21.0, custom reviewed unthreaded WebAssembly/JSEP
+build with the CPU `wasm` execution provider only.
+Runtime provenance: ../onnxruntime/v1.21.0-jsep-single-thread/PROVENANCE.txt
+
+Memory/cancellation policy: each inference has a fixed 256×256 input. The app
+processes 240×240 source cores one at a time with an 8px reflected overlap,
+then copies only the 480×480 output core. This follows the upstream default in
+AMD's pinned `onnx_runner.py`: `OnnxRunner(..., tile_overlap: int = 8)` with
+`np.pad(..., mode="reflect")` before tile inference and overlap-scaled crop/merge
+after inference. Exact reference URL:
+https://huggingface.co/amd/ryzenai-sesr/raw/bad8fad865bfb9cc88f72818c7079c6667de4d51/onnx_runner.py
+Vendored reference SHA-256: 70fe81761cb753286985b471b719959b643ebc6122dc47dd9ae2a0f875964b27
+The browser adaptation keeps model tensor allocation constant; cancellation is
+checked between tiles. Input is capped at 50 MiB and the 2× result at 4096px
+per edge / 16 megapixels.
+
+Seam smoke evidence (2026-08-11): under a strict self-only runtime CSP, Chrome
+processed a constant 257×129 PNG into a 514×258 PNG. All 132,612 output pixels
+had non-zero RGB, the observed RGB average range was 128…128, and the maximum
+per-channel delta across the x=480 tile seam was 0. This verifies the upstream
+reflection/crop policy on the exercised seam; it is not a general quality claim.
+
+The earlier Real-ESRGAN checkpoint is not part of this release, is not copied
+to public/vendor, and is not a fallback. Its separate rights uncertainty is
+documented only as a deferred historical record in copyleft/SOURCE_OFFER.json.

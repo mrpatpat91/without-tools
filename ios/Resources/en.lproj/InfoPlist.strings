@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "WITHOUT. uses the camera only when you explicitly capture document pages for a local scan PDF or start a live preview in Device test.";
+"NSMicrophoneUsageDescription" = "WITHOUT. uses the microphone only when you explicitly start a live level test in Device test. Audio is not recorded or stored.";
+"NSSpeechRecognitionUsageDescription" = "WITHOUT. uses Apple speech recognition only after you explicitly transcribe a chosen local audio file. The app requires on-device recognition and never uploads the audio.";

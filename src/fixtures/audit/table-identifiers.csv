@@ -1,0 +1,3 @@
+account_id,long_identifier,date_like,scientific_like,active,formula_like
+00123,12345678901234567890,01-02,1E+20,TRUE,=1+1
+00007,99999999999999999999,03-04,2E+10,FALSE," @SUM(A1:A2)"

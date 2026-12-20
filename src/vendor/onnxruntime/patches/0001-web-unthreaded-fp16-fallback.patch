@@ -1,0 +1,34 @@
+From e0b66cad282043d4377cea5269083f17771b6dfc Mon Sep 17 00:00:00 2001
+From: WITHOUT. build process
+Subject: [PATCH] Complete the unthreaded MLAS Float16 fallback
+
+ONNX Runtime v1.21.0's unthreaded WebAssembly configuration defines a
+standalone MLFloat16 fallback. compute.cpp also uses the standard
+FromBits(), IsNegative(), and Negate() operations, but that fallback omits
+them. Add the bit-preserving implementations used by the normal Float16
+type so the documented --build_wasm configuration can be compiled with
+onnxruntime_ENABLE_WEBASSEMBLY_THREADS=OFF.
+
+This build-only patch is released under ONNX Runtime's MIT licence.
+
+---
+ onnxruntime/core/mlas/lib/mlasi.h | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/onnxruntime/core/mlas/lib/mlasi.h b/onnxruntime/core/mlas/lib/mlasi.h
+index 0681b49..632f989 100644
+--- a/onnxruntime/core/mlas/lib/mlasi.h
++++ b/onnxruntime/core/mlas/lib/mlasi.h
+@@ -261,6 +261,12 @@ struct MLFloat16 {
+     explicit constexpr MLFloat16(uint16_t x) : val(x) {}
+     explicit MLFloat16(float ff) : val(MLAS_Float2Half(ff)) {}
++
++    static constexpr MLFloat16 FromBits(uint16_t x) { return MLFloat16(x); }
++
++    constexpr bool IsNegative() const { return (val & 0x8000u) != 0; }
++
++    constexpr MLFloat16 Negate() const { return FromBits(val ^ 0x8000u); }
+ 
+     float ToFloat() const { return MLAS_Half2Float(val); }
+ 
+     operator float() const { return ToFloat(); }

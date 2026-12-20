@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1568" height="1003" viewBox="0 0 1568 1003">
+  <rect width="1568" height="1003" fill="#FFF"/>
+  <g fill="none" stroke="#E8E8E8" stroke-width="1.5">
+    <path d="M1128 0v1003M1348 0v1003M1128 201h440M1128 451h440M1128 700h440"/>
+    <rect x="1128" y="201" width="220" height="250" rx="18"/>
+    <rect x="1348" y="201" width="220" height="250" rx="18"/>
+    <rect x="1128" y="451" width="220" height="249" rx="18"/>
+  </g>
+  <g fill="#000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+    <text x="63" y="101" font-size="50" font-weight="700" letter-spacing="-1">WITHOUT.</text>
+    <text x="70" y="394" font-size="88" font-weight="700" letter-spacing="-3.5">Do I need to label</text>
+    <text x="70" y="516" font-size="88" font-weight="700" letter-spacing="-3.5">AI images?</text>
+  </g>
+  <rect x="69" y="758" width="680" height="112" rx="56" fill="#FFF" stroke="#000" stroke-width="2.5"/>
+  <text x="409" y="828" fill="#000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="40" text-anchor="middle">Self-assessment · 3 questions</text>
+</svg>

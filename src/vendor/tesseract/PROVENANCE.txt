@@ -1,0 +1,103 @@
+WITHOUT. local Tesseract OCR runtime and German/English language data
+====================================================================
+
+Purpose
+-------
+The OCR tool recognises German and English text locally in a dedicated browser
+worker. Runtime requests use only same-origin /vendor/tesseract/ URLs. The tool
+selects the non-SIMD, LSTM-only, single-thread core explicitly; no threaded or
+shared-memory core is copied into the application.
+
+Pinned packages
+---------------
+tesseract.js 6.0.1
+Registry: https://registry.npmjs.org/tesseract.js/-/tesseract.js-6.0.1.tgz
+Lockfile integrity: sha512-/sPvMvrCtgxnNRCjbTYbr7BRu0yfWDsMZQ2a/T5aN/L1t8wUQN6tTWv6p6FwzpoEBA0jrN2UD2SX4QQFRdoDbA==
+License: Apache-2.0
+
+tesseract.js-core 6.1.2
+Registry: https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-6.1.2.tgz
+Lockfile integrity: sha512-pv4GjmramjdObhDyR1q85Td8X60Puu/lGQn7Kw2id05LLgHhAcWgnz6xSdMCSxBMWjQDmMyDXPTC2aqADdpiow==
+License: Apache-2.0
+
+@tesseract.js-data/deu 1.0.0
+Registry: https://registry.npmjs.org/@tesseract.js-data/deu/-/deu-1.0.0.tgz
+Lockfile integrity: sha512-3ter1p2gFAiCd5CMC+PodZ9YY2UDomkKj+ytlKeeZqOUmhLx1SDnYPf5zog0g5MBbxYveW+8omI3PUflqHfZ4Q==
+Package metadata license: MIT
+
+@tesseract.js-data/eng 1.0.0
+Registry: https://registry.npmjs.org/@tesseract.js-data/eng/-/eng-1.0.0.tgz
+Lockfile integrity: sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==
+Package metadata license: MIT
+
+The package repository identifies 4.0.0_best_int as integerized Tessdata Best
+and licenses the trained-data repository under Apache-2.0. WITHOUT. therefore
+ships the Apache-2.0 terms for the underlying data as well as recording the
+additional MIT declaration from each published npm package manifest.
+
+Shipped files
+-------------
+worker.min.js
+Upstream SHA-256: 38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842
+Shipped SHA-256: d057159e599d4eec14c1d222bd21d4931fd239a932e8496c784a5020b54a887d
+
+tesseract-core-lstm.js
+SHA-256: 48a3ee8e00924cb8c7f0cc0d099b1318fea120af56b3ee8fb3a70dd2311806c2
+
+tesseract-core-lstm.wasm
+Upstream SHA-256: 220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b
+Shipped SHA-256: 0ac16e7963cf8141a517e6e58f84e9b3669d15818ca5a11f8340ee0f9de4cf7c
+The deterministic asset sync accepts only the exact upstream bytes, then at
+offset 2586152 replaces only the four-byte diagnostic prefix with NOTE in the
+one diagnostic string. The replacement has identical length, keeps all
+WebAssembly section offsets unchanged and must pass WebAssembly.validate. No
+licence text or other runtime byte is modified.
+
+lang/deu.traineddata.gz
+Package path: 4.0.0_best_int/deu.traineddata.gz
+SHA-256: 306c4280d0cbed46fbff727486bd43b92730181bae80f56941a091f363bdf28b
+
+lang/eng.traineddata.gz
+Package path: 4.0.0_best_int/eng.traineddata.gz
+SHA-256: 45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91
+
+CSP patch
+---------
+scripts/patch-csp-dependencies.mjs verifies the exact upstream worker hash and
+removes compatibility-only paths before scripts/sync-local-assets.mjs may copy
+it: the regenerator Function constructor fallback, webpack's new Function
+global-scope fallback, the SharedArrayBuffer threads feature probe, Buffer's
+SharedArrayBuffer input branch, and the two jsDelivr core/language fallbacks.
+The shipped worker is rejected if dynamic Function code generation,
+SharedArrayBuffer, Atomics, pthread markers or remote URL fallbacks remain.
+
+The same patch script also verifies regenerator-runtime 0.13.11 at upstream
+SHA-256 e4fa2bcc7507e23fb226bad104bd3c526149ebc9891afbc4bb3a4a0c88afded3
+and removes its legacy global Function fallback. The patched SHA-256 is
+c7e6b75393230b3c53cfd1701ae855ce0067b08a2dcdacd6a23e08bb6729c5f3.
+This dependency is bundled into the OCR route client chunk; removing the
+fallback ensures that both the page bundle and the dedicated worker satisfy the
+fixed CSP without relying on a branch merely being dormant.
+
+The tesseract.js browser default-options source is verified at upstream SHA-256
+66a296b99446fdf1bc80004f601e17c2d1f77861874091923eb3d92c079c082f and
+patched to remove the unused jsDelivr worker default. Its patched SHA-256 is
+1ebd2f00ff5535a6de6c11537cf4d6b5dfafd6b2c309318990dabc5f732206de.
+The application always supplies its immutable same-origin worker URL explicitly.
+It also sets cacheMethod to none, so Tesseract does not read or write its own
+IndexedDB language cache. Offline reuse is handled by the application service
+worker and normal same-origin HTTP cache over the hash-verified shipped files.
+
+These paths are unnecessary here because modern browser workers expose
+globalThis/self, workerBlobURL is disabled, and the explicitly selected core is
+the single-thread MVP WebAssembly build. The core JavaScript is not modified;
+the core WASM has only the separately recorded same-length diagnostic-marker
+patch above. Asset hashes are verified again during every asset sync.
+
+Licences
+--------
+Complete Apache-2.0 texts for tesseract.js, tesseract.js-core and the underlying
+trained data are copied to licenses/ during the deterministic asset sync. The
+language-data tarballs contain no LICENSE file; their package manifests declare
+MIT while their source repository uses Apache-2.0, so both facts are recorded
+explicitly instead of inventing a package-specific copyright attribution.

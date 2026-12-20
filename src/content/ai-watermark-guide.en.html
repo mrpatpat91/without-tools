@@ -1,0 +1,109 @@
+<article class="ai-guide wm-guide">
+  <header class="ai-guide-hero">
+    <p class="eyebrow">Technical Reference · Updated December 2026</p>
+    <h1>How Claude &amp; AI Watermarks Work (and How to Inspect or Strip C2PA)</h1>
+    <p class="ai-guide-lead">A plain-English, zero-hype breakdown of statistical text watermarks, C2PA Content Credentials in PNG, JPG, WebP, SVG &amp; PDF files, and what actually works offline.</p>
+    <div class="btn-row">
+      <a class="btn primary" href="/en/ai-watermark-c2pa-lab/">Open AI Watermark &amp; C2PA Lab →</a>
+      <a class="btn ghost" href="/en/hidden-unicode-cleaner/">Clean Hidden Unicode</a>
+    </div>
+  </header>
+
+  <section class="ai-guide-snippet" aria-labelledby="wm-short-answer">
+    <h2 id="wm-short-answer">Short answer</h2>
+    <p><strong>Modern AI tools like Claude do not rely on invisible Unicode characters to watermark text.</strong> They use <strong>statistical token-biasing</strong> across sliding n-gram windows (similar to Google SynthID-Text) for prose, and cryptographically signed <strong>C2PA Content Credentials</strong> inside exported image and vector files (PNG, JPEG, WebP, SVG) and PDFs.</p>
+    <ul>
+      <li><strong>Images &amp; SVGs (C2PA):</strong> Can be inspected and stripped losslessly in your browser without re-encoding pixels or vector paths.</li>
+      <li><strong>Invisible Unicode / zero-width chars:</strong> Easy to reveal and strip completely — but removing them does <em>not</em> remove statistical watermarks.</li>
+      <li><strong>Statistical text watermarks:</strong> Require breaking sliding 4-gram token chains (rephrasing/restructuring); no offline tool can verify a provider's private HMAC key.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="wm-matrix">
+    <h2 id="wm-matrix">The 4 types of AI watermarks compared</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Where it hides</th>
+            <th>Can an offline tool detect it?</th>
+            <th>How to remove / weaken it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>C2PA / Content Credentials</strong></td>
+            <td>PNG <code>caBX</code>, JPEG <code>APP11</code>/<code>APP1</code>, WebP <code>JUMB</code>/<code>XMP</code>, SVG <code>&lt;metadata&gt;</code> &amp; <code>&lt;c2pa:manifest&gt;</code>, PDF <code>/Info</code> &amp; XMP</td>
+            <td><strong>Yes</strong> — exact byte/XML inspection</td>
+            <td>Lossless container strip (no quality loss) via <a href="/en/ai-watermark-c2pa-lab/">AI Watermark &amp; C2PA Lab</a></td>
+          </tr>
+          <tr>
+            <td><strong>Hidden Unicode artifacts</strong></td>
+            <td>Zero-width spaces (<code>U+200B</code>), joiners, bidi overrides, non-breaking spaces</td>
+            <td><strong>Yes</strong> — exact code-point scan</td>
+            <td>1-click removal via <a href="/en/hidden-unicode-cleaner/">Hidden Unicode Cleaner</a></td>
+          </tr>
+          <tr>
+            <td><strong>Statistical text watermark (SynthID-Text style)</strong></td>
+            <td>Subtle token probability bias across sliding n-gram windows (~4 tokens)</td>
+            <td><strong>No secret-key proof</strong> (only stylometry heuristics)</td>
+            <td>Substantial rewrite breaking &gt;55% of 4-gram chains (measured live in our lab)</td>
+          </tr>
+          <tr>
+            <td><strong>Pixel-level / LSB watermarks</strong></td>
+            <td>Least-significant bits or frequency domain of raster images</td>
+            <td>Statistical anomaly check (chi-square / LSB entropy)</td>
+            <td>Controlled LSB randomization or mild resize/re-encode</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="wm-formats">
+    <h2 id="wm-formats">What gets stripped from PNG, JPG, WebP, SVG &amp; PDF</h2>
+    <ul>
+      <li><strong>PNG:</strong> Removes <code>caBX</code> (JUMBF/C2PA), <code>tEXt</code>, <code>iTXt</code>, <code>zTXt</code>, and <code>eXIf</code> chunks while keeping every pixel byte identical.</li>
+      <li><strong>JPEG / JPG:</strong> Drops <code>APP11</code> (JUMBF/C2PA), <code>APP1</code> (EXIF/XMP), and <code>APP13</code> (IPTC) segments losslessly — no DCT re-compression.</li>
+      <li><strong>WebP:</strong> Strips C2PA/JUMB, XMP, and EXIF RIFF chunks cleanly.</li>
+      <li><strong>SVG:</strong> Removes <code>&lt;metadata&gt;</code>, <code>&lt;c2pa:manifest&gt;</code>, <code>&lt;x:xmpmeta&gt;</code>, <code>&lt;rdf:RDF&gt;</code>, <code>&lt;?xpacket?&gt;</code>, <code>xmlns:c2pa</code>, <code>data-c2pa*</code> attributes, and AI provenance XML comments without touching paths or shapes.</li>
+      <li><strong>PDF:</strong> Cleans <code>/Info</code>, XMP <code>/Metadata</code> streams, and provenance entries. For GPS/camera EXIF specifically, see <a href="/en/remove-exif/">Remove EXIF</a> and <a href="/en/edit-pdf-metadata/">Edit PDF Metadata</a>.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="wm-honesty">
+    <h2 id="wm-honesty">Why we don't fake an "AI detector percentage"</h2>
+    <p>Cryptographic text watermarking (like Anthropic's EU AI Act Art. 50 system or Google's SynthID-Text) depends on a <strong>private server-side HMAC key</strong>. Any website claiming it can compute "87% Claude watermark detected" strictly in your browser is guessing with generic perplexity heuristics — or quietly uploading your text to a remote API.</p>
+    <p>Our <a href="/en/ai-watermark-c2pa-lab/">AI Watermark &amp; C2PA Lab</a> runs 100% locally (0 KB uploaded, verifiable in airplane mode). For files, it performs exact binary/XML stripping. For text, it measures real 4-gram disruption and stylometry signals so you can see exactly how much a rewrite changed.</p>
+  </section>
+
+  <section aria-labelledby="wm-faq">
+    <h2 id="wm-faq">Frequently asked questions</h2>
+    <details>
+      <summary>Does Claude put invisible Unicode characters in text?</summary>
+      <p>No. Statistical watermarks operate on token choices across sliding n-gram windows, not zero-width characters. Still, copy-pasted text from chats or PDFs sometimes contains stray zero-width spaces or non-breaking spaces, which you can check in the <a href="/en/hidden-unicode-cleaner/">Hidden Unicode Cleaner</a>.</p>
+    </details>
+    <details>
+      <summary>Does removing C2PA reduce image or SVG quality?</summary>
+      <p>No. Stripping <code>caBX</code>, <code>APP11</code>, XMP, and SVG <code>&lt;metadata&gt;</code> removes only metadata containers and leaves the compressed pixel stream or SVG vector geometry untouched.</p>
+    </details>
+    <details>
+      <summary>Is EU AI Act Article 50 relevant for labeling AI images?</summary>
+      <p>Yes — Article 50 introduces transparency and machine-readable provenance obligations for AI providers and certain public deployers. Use our quick 3-question check: <a href="/do-i-need-to-label-ai-images/">Do I need to label AI images?</a></p>
+    </details>
+  </section>
+
+  <section aria-labelledby="wm-related">
+    <h2 id="wm-related">Related local privacy &amp; AI tools</h2>
+    <ul class="related-inline-list">
+      <li><a href="/en/ai-watermark-c2pa-lab/">AI Watermark &amp; C2PA Lab</a> — strip C2PA &amp; break 4-grams offline</li>
+      <li><a href="/en/hidden-unicode-cleaner/">Hidden Unicode Cleaner</a> — reveal &amp; remove zero-width / bidi characters</li>
+      <li><a href="/en/remove-exif/">Remove EXIF</a> — strip GPS &amp; camera metadata from photos</li>
+      <li><a href="/en/edit-pdf-metadata/">Edit PDF Metadata</a> — inspect &amp; clear PDF Info / XMP tags</li>
+      <li><a href="/en/ai-prompt-anonymizer/">AI Prompt Anonymizer</a> — mask PII &amp; API keys before pasting into Claude/ChatGPT</li>
+      <li><a href="/en/ai-chat-export-markdown/">AI Chat Export → Markdown</a> — convert Claude/ChatGPT exports locally</li>
+      <li><a href="/do-i-need-to-label-ai-images/">Do I need to label AI images?</a> — EU AI Act Art. 50 self-assessment</li>
+    </ul>
+  </section>
+</article>

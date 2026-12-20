@@ -1,0 +1,4 @@
+# Build outputs must never become a later build input.
+artifacts/
+logs/
+.git/

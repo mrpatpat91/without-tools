@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <!-- Background -->
+  <rect width="1600" height="900" fill="#FAFAF7"/>
+  <line x1="0" y1="108" x2="1600" y2="108" stroke="#E4E1D8" stroke-width="1.5"/>
+
+  <!-- Top Header -->
+  <text x="64" y="70" fill="#111315" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="-1.4">WITHOUT<tspan fill="#0D9488">.</tspan></text>
+  <rect x="284" y="34" width="210" height="42" rx="21" fill="#E6F4F1" stroke="#0D9488" stroke-width="1.5"/>
+  <text x="389" y="61" fill="#0B5A54" font-family="Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" text-anchor="middle">0 KB UPLOADED</text>
+
+  <rect x="1352" y="32" width="184" height="46" rx="14" fill="#FFFFFF" stroke="#CFCAC0" stroke-width="2"/>
+  <text x="1444" y="62" fill="#111315" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700" text-anchor="middle">without.tools</text>
+
+  <!-- Left Card: The Old Way -->
+  <rect x="64" y="140" width="716" height="644" rx="28" fill="#FFFFFF" stroke="#E7C9C6" stroke-width="2.5"/>
+  <rect x="96" y="172" width="166" height="34" rx="17" fill="#FDF1F0" stroke="#E7C9C6" stroke-width="1.5"/>
+  <text x="179" y="195" fill="#A63A32" font-family="Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" text-anchor="middle">THE OLD WAY</text>
+  <text x="96" y="252" fill="#111315" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="33" font-weight="800" letter-spacing="-0.8">$95+/mo + Cloud Uploads</text>
+  <line x1="96" y1="278" x2="748" y2="278" stroke="#EFECE6" stroke-width="1.5"/>
+
+  <!-- 7 Old Way Rows -->
+  <g font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
+    <!-- Row 1 -->
+    <circle cx="112" cy="322" r="14" fill="#FDF1F0"/>
+    <path d="M106 316l12 12M118 316l-12 12" stroke="#C04238" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="142" y="330" fill="#2A2D33" font-size="22" font-weight="600">PDF Editor &amp; Redact</text>
+    <text x="748" y="330" fill="#A63A32" font-family="Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" text-anchor="end">$20/mo</text>
+
+    <!-- Row 2 -->
+    <circle cx="112" cy="388" r="14" fill="#FDF1F0"/>
+    <path d="M106 382l12 12M118 382l-12 12" stroke="#C04238" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="142" y="396" fill="#2A2D33" font-size="22" font-weight="600">Image / HEIC / Background</text>
+    <text x="748" y="396" fill="#A63A32" font-family="Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" text-anchor="end">$18/mo</text>
+
+    <!-- Row 3 -->
+    <circle cx="112" cy="454" r="14" fill="#FDF1F0"/>
+    <path d="M106 448l12 12M118 448l-12 12" stroke="#C04238" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="142" y="462" fill="#2A2D33" font-size="22" font-weight="600">Audio &amp; Whisper Transcription</text>
+    <text x="748" y="462" fill="#A63A32" font-family="Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" text-anchor="end">$17/mo</text>
+
+    <!-- Row 4 -->
+    <circle cx="112" cy="520" r="14" fill="#FDF1F0"/>
+    <path d="M106 514l12 12M118 514l-12 12" stroke="#C04238" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="142" y="528" fill="#2A2D33" font-size="22" font-weight="600">Video Trim &amp; Compress</text>
+    <text x="748" y="528" fill="#A63A32" font-family="Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" text-anchor="end">$15/mo</text>
+
+    <!-- Row 5 -->
+    <circle cx="112" cy="586" r="14" fill="#FDF1F0"/>
+    <path d="M106 580l12 12M118 580l-12 12" stroke="#C04238" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="142" y="594" fill="#2A2D33" font-size="22" font-weight="600">Screenshot Mockups</text>
+    <text x="748" y="594" fill="#A63A32" font-family="Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" text-anchor="end">$8/mo</text>
+
+    <!-- Row 6 -->
+    <circle cx="112" cy="652" r="14" fill="#FDF1F0"/>
+    <path d="M106 646l12 12M118 646l-12 12" stroke="#C04238" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="142" y="660" fill="#2A2D33" font-size="22" font-weight="600">E-Invoice / XRechnung Viewer</text>
+    <text x="748" y="660" fill="#A63A32" font-family="Menlo, Monaco, Consolas, monospace" font-size="19" font-weight="700" text-anchor="end">$10/mo</text>
+
+    <!-- Row 7 -->
+    <rect x="96" y="694" width="652" height="58" rx="16" fill="#FDF1F0" stroke="#F0D4D1" stroke-width="1.5"/>
+    <circle cx="122" cy="723" r="13" fill="#C04238"/>
+    <path d="M117 718l10 10M127 718l-10 10" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="148" y="730" fill="#8C2D26" font-size="20" font-weight="700">Uploading IDs, contracts &amp; API keys to strangers</text>
+  </g>
+
+  <!-- Right Card: without.tools -->
+  <rect x="820" y="140" width="716" height="644" rx="28" fill="#111315" stroke="#0D9488" stroke-width="3"/>
+  <rect x="852" y="172" width="218" height="34" rx="17" fill="#0F3A36" stroke="#0D9488" stroke-width="1.5"/>
+  <text x="961" y="195" fill="#5EEAD4" font-family="Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" text-anchor="middle">WITHOUT.TOOLS</text>
+  <text x="852" y="252" fill="#FAFAF7" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="33" font-weight="800" letter-spacing="-0.8">$0 Forever · 0 KB Uploaded</text>
+  <line x1="852" y1="278" x2="1504" y2="278" stroke="#252A30" stroke-width="1.5"/>
+
+  <!-- 5 without.tools Feature Rows -->
+  <g font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
+    <!-- Feature 1 -->
+    <circle cx="872" cy="332" r="16" fill="#0D9488"/>
+    <path d="M864 332l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="906" y="330" fill="#FAFAF7" font-size="24" font-weight="800">85 Local Browser Tools</text>
+    <text x="906" y="358" fill="#9CA3AF" font-size="18" font-weight="500">PDF, HEIC, Video, Audio, Whisper, OCR, AI Privacy, Dev</text>
+
+    <!-- Feature 2 -->
+    <circle cx="872" cy="422" r="16" fill="#0D9488"/>
+    <path d="M864 422l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="906" y="420" fill="#FAFAF7" font-size="24" font-weight="800">Drop Anything + 1-Click Tool Chaining</text>
+    <text x="906" y="448" fill="#9CA3AF" font-size="18" font-weight="500">Auto-detects files &amp; pipes output straight to the next tool</text>
+
+    <!-- Feature 3 -->
+    <circle cx="872" cy="512" r="16" fill="#0D9488"/>
+    <path d="M864 512l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="906" y="510" fill="#FAFAF7" font-size="24" font-weight="800">AI Prompt Anonymizer + LLM Context Packager</text>
+    <text x="906" y="538" fill="#9CA3AF" font-size="18" font-weight="500">Scrub PII, secrets &amp; API keys locally before pasting</text>
+
+    <!-- Feature 4 -->
+    <circle cx="872" cy="602" r="16" fill="#0D9488"/>
+    <path d="M864 602l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="906" y="600" fill="#FAFAF7" font-size="24" font-weight="800">Verified Offline</text>
+    <text x="906" y="628" fill="#9CA3AF" font-size="18" font-weight="500">Turn off Wi-Fi — it keeps working right in your browser</text>
+
+    <!-- Feature 5 -->
+    <rect x="852" y="676" width="652" height="76" rx="18" fill="#0F2E2B" stroke="#0D9488" stroke-width="1.5"/>
+    <circle cx="884" cy="714" r="15" fill="#14B8A6"/>
+    <path d="M877 714l5 5 10-10" fill="none" stroke="#0B1F1D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="916" y="712" fill="#5EEAD4" font-size="22" font-weight="800">No Login · No Cookies · 0 External Requests</text>
+    <text x="916" y="738" fill="#B2F5EA" font-size="17" font-weight="500">100% client-side WebAssembly &amp; WebCodecs on your device</text>
+  </g>
+
+  <!-- Bottom Footer -->
+  <rect x="64" y="810" width="1472" height="62" rx="31" fill="#111315"/>
+  <text x="800" y="850" fill="#FAFAF7" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="middle">Bookmark <tspan fill="#5EEAD4">without.tools</tspan> before you need it.</text>
+</svg>

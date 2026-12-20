@@ -1,0 +1,26 @@
+Person-background activation fixtures (test-only; never copied to public/ or dist)
+===============================================================================
+
+positive: person-walking.jpg
+  Source: https://commons.wikimedia.org/wiki/File:Person_walking_across_street.jpg
+  Original immutable bytes:
+  https://upload.wikimedia.org/wikipedia/commons/8/8a/Person_walking_across_street.jpg
+  Creator: Keith Vaughton
+  License: Creative Commons Attribution 2.0 Generic (CC BY 2.0)
+  Required attribution: Keith Vaughton, CC BY 2.0
+  Full license text: licenses/CC-BY-2.0.txt
+  Bytes: 1,167,474
+  SHA-256: a06c82ae9f1292ea6d7339249442dde255a8bec3b8969ce1c0c2da00d9e058fb
+
+negative: landscape.jpg
+  Source: https://commons.wikimedia.org/wiki/File:Landscape_picture.JPG
+  Original immutable bytes:
+  https://upload.wikimedia.org/wikipedia/commons/b/b8/Landscape_picture.JPG
+  Creator: Michae2109
+  License: public-domain release
+  Bytes: 257,281
+  SHA-256: fd589149cddb338e271619656eaf3833b992c8ce3df8f94eb05ef3ebfc1e0fa4
+
+These regression fixtures are intentionally outside public/. They test the
+pinned general model only; any future shipping or display requires carrying the
+CC BY attribution above. They are not product assets and are not emitted.

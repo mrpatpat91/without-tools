@@ -1,0 +1,12 @@
+WITHOUT. local speech transcription notices
+
+This productive local runtime contains one multilingual Tiny Q5_1 model only.
+It uses whisper.cpp/ggml (MIT), OpenAI Whisper code and weights (MIT), and the
+Emscripten runtime (MIT or University of Illinois/NCSA). Its linked/runtime
+closure also includes Emscripten's LLVM libc++, libc++abi and compiler-rt
+(Apache-2.0 with LLVM exception) and musl libc (MIT). Exact 6.0.6 license and
+credits/copyright texts, source URLs, SHA-256 values and build-witness mapping
+are recorded in PROVENANCE.txt and copied with this directory.
+
+No copyleft runtime, FFmpeg, ONNX Runtime, remote model, upload service or
+telemetry component is included in this directory.

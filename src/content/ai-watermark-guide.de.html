@@ -1,0 +1,109 @@
+<article class="ai-guide wm-guide">
+  <header class="ai-guide-hero">
+    <p class="eyebrow">Technik-Referenz · Stand Dezember 2026</p>
+    <h1>Wie Claude- &amp; KI-Wasserzeichen funktionieren (und wie du C2PA lokal prüfst oder entfernst)</h1>
+    <p class="ai-guide-lead">Eine ehrliche, verständliche Übersicht zu statistischen Text-Wasserzeichen, C2PA Content Credentials in PNG, JPG, WebP, SVG &amp; PDF sowie dem, was wirklich offline funktioniert.</p>
+    <div class="btn-row">
+      <a class="btn primary" href="/ki-wasserzeichen-c2pa-pruefen/">KI-Wasserzeichen &amp; C2PA-Labor öffnen →</a>
+      <a class="btn ghost" href="/unsichtbare-zeichen-entfernen/">Unsichtbare Zeichen bereinigen</a>
+    </div>
+  </header>
+
+  <section class="ai-guide-snippet" aria-labelledby="wm-short-answer-de">
+    <h2 id="wm-short-answer-de">Kurze Antwort</h2>
+    <p><strong>Moderne KI-Modelle wie Claude nutzen keine unsichtbaren Unicode-Zeichen für Text-Wasserzeichen.</strong> Stattdessen arbeiten sie mit <strong>statistischem Token-Biasing</strong> über gleitende n-Gramm-Fenster (ähnlich zu SynthID-Text) sowie mit kryptografisch signierten <strong>C2PA Content Credentials</strong> in Bild-, Vektor- (PNG, JPEG, WebP, SVG) und PDF-Dateien.</p>
+    <ul>
+      <li><strong>Bilder &amp; SVGs (C2PA):</strong> Lassen sich verlustfrei und ohne Re-Encoding direkt im Browser prüfen und entfernen.</li>
+      <li><strong>Unsichtbare Unicode-Zeichen:</strong> Können vollständig sichtbar gemacht und gelöscht werden — das entfernt aber <em>keine</em> statistischen Wasserzeichen.</li>
+      <li><strong>Statistische Text-Wasserzeichen:</strong> Werden erst durch Umformulierung (Aufbrechen von gleitenden 4-Gramm-Ketten) geschwächt. Kein Offline-Tool kennt den privaten HMAC-Schlüssel des Anbieters.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="wm-matrix-de">
+    <h2 id="wm-matrix-de">Die 4 Arten von KI-Wasserzeichen im Vergleich</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ebene</th>
+            <th>Wo sie steckt</th>
+            <th>Offline erkennbar?</th>
+            <th>Bereinigung / Abschwächung</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>C2PA / Content Credentials</strong></td>
+            <td>PNG <code>caBX</code>, JPEG <code>APP11</code>/<code>APP1</code>, WebP <code>JUMB</code>/<code>XMP</code>, SVG <code>&lt;metadata&gt;</code> &amp; <code>&lt;c2pa:manifest&gt;</code>, PDF <code>/Info</code> &amp; XMP</td>
+            <td><strong>Ja</strong> — exakte Byte-/XML-Prüfung</td>
+            <td>Verlustfreies Entfernen im <a href="/ki-wasserzeichen-c2pa-pruefen/">KI-Wasserzeichen &amp; C2PA-Labor</a></td>
+          </tr>
+          <tr>
+            <td><strong>Unsichtbare Unicode-Artefakte</strong></td>
+            <td>Zero-Width-Spaces (<code>U+200B</code>), Joiner, Bidi-Steuerzeichen, geschützte Leerzeichen</td>
+            <td><strong>Ja</strong> — exakter Codepoint-Scan</td>
+            <td>1-Klick-Bereinigung mit <a href="/unsichtbare-zeichen-entfernen/">Unsichtbare Zeichen entfernen</a></td>
+          </tr>
+          <tr>
+            <td><strong>Statistisches Text-Wasserzeichen (SynthID-Text)</strong></td>
+            <td>Token-Wahrscheinlichkeits-Bias über gleitende n-Gramm-Fenster (~4 Tokens)</td>
+            <td><strong>Kein Key-Nachweis</strong> (nur Stilometrie-Signale)</td>
+            <td>Gründliches Umformulieren (&gt;55 % der 4-Gramm-Fenster aufbrechen)</td>
+          </tr>
+          <tr>
+            <td><strong>Pixel- / LSB-Wasserzeichen</strong></td>
+            <td>Niedrigstwertige Bits oder Frequenzbereich von Rasterbildern</td>
+            <td>Statistische Anomalieprüfung (Chi-Quadrat / LSB-Entropie)</td>
+            <td>Kontrollierte LSB-Randomisierung oder leichtes Skalieren</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="wm-formats-de">
+    <h2 id="wm-formats-de">Was aus PNG, JPG, WebP, SVG &amp; PDF entfernt wird</h2>
+    <ul>
+      <li><strong>PNG:</strong> Entfernt <code>caBX</code> (JUMBF/C2PA), <code>tEXt</code>, <code>iTXt</code>, <code>zTXt</code> und <code>eXIf</code> — jeder Pixel bleibt identisch.</li>
+      <li><strong>JPEG / JPG:</strong> Löscht <code>APP11</code> (JUMBF/C2PA), <code>APP1</code> (EXIF/XMP) und <code>APP13</code> (IPTC) verlustfrei ohne erneute DCT-Komprimierung.</li>
+      <li><strong>WebP:</strong> Entfernt C2PA/JUMB-, XMP- und EXIF-RIFF-Chunks sauber.</li>
+      <li><strong>SVG:</strong> Löscht <code>&lt;metadata&gt;</code>, <code>&lt;c2pa:manifest&gt;</code>, <code>&lt;x:xmpmeta&gt;</code>, <code>&lt;rdf:RDF&gt;</code>, <code>&lt;?xpacket?&gt;</code>, <code>xmlns:c2pa</code>, <code>data-c2pa*</code> und KI-Kommentare ohne Änderungen an Pfaden oder Formen.</li>
+      <li><strong>PDF:</strong> Bereinigt <code>/Info</code>, XMP-<code>/Metadata</code>-Streams und Herkunftsangaben. Für GPS/Kamera-EXIF siehe <a href="/exif-entfernen/">EXIF entfernen</a> und <a href="/pdf-metadaten/">PDF-Metadaten</a>.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="wm-honesty-de">
+    <h2 id="wm-honesty-de">Warum wir keine gefälschten „KI-Detektor-Prozentwerte“ anzeigen</h2>
+    <p>Kryptografische Text-Wasserzeichen (wie Anthropics System für Art. 50 KI-VO oder Googles SynthID-Text) basieren auf einem <strong>geheimen Server-HMAC-Schlüssel</strong>. Jede Website, die offline „87 % Claude-Wasserzeichen erkannt“ behauptet, rät nur mit groben Heuristiken — oder lädt deinen Text heimlich an eine API hoch.</p>
+    <p>Unser <a href="/ki-wasserzeichen-c2pa-pruefen/">KI-Wasserzeichen &amp; C2PA-Labor</a> läuft zu 100 % lokal (0 KB Upload, im Flugmodus prüfbar). Bei Dateien entfernt es Metadaten exakt byte-/XML-basiert; bei Texten misst es echte 4-Gramm-Brechung und Stilometrie-Signale.</p>
+  </section>
+
+  <section aria-labelledby="wm-faq-de">
+    <h2 id="wm-faq-de">Häufige Fragen</h2>
+    <details>
+      <summary>Fügt Claude unsichtbare Unicode-Zeichen in Texte ein?</summary>
+      <p>Nein. Statistische Wasserzeichen arbeiten über die Wortwahl in gleitenden n-Gramm-Fenstern, nicht über versteckte Zeichen. Beim Kopieren aus Chats oder PDFs können trotzdem Zero-Width-Zeichen auftauchen — prüfe sie mit <a href="/unsichtbare-zeichen-entfernen/">Unsichtbare Zeichen entfernen</a>.</p>
+    </details>
+    <details>
+      <summary>Sinkt die Bild- oder SVG-Qualität beim Entfernen von C2PA?</summary>
+      <p>Nein. Das Entfernen von <code>caBX</code>, <code>APP11</code>, XMP und SVG-<code>&lt;metadata&gt;</code> löscht ausschließlich Metadaten-Container und lässt Pixel und Vektorpfade unverändert.</p>
+    </details>
+    <details>
+      <summary>Wann gilt die Kennzeichnungspflicht nach Art. 50 KI-VO?</summary>
+      <p>Artikel 50 der EU-KI-Verordnung regelt Transparenz- und maschinenlesbare Herkunftspflichten. Nutze die schnelle 3-Fragen-Prüfung: <a href="/muss-ich-ki-bilder-kennzeichnen/">Muss ich KI-Bilder kennzeichnen?</a></p>
+    </details>
+  </section>
+
+  <section aria-labelledby="wm-related-de">
+    <h2 id="wm-related-de">Verwandte lokale Datenschutz- &amp; KI-Werkzeuge</h2>
+    <ul class="related-inline-list">
+      <li><a href="/ki-wasserzeichen-c2pa-pruefen/">KI-Wasserzeichen &amp; C2PA-Labor</a> — C2PA entfernen &amp; 4-Gramme brechen</li>
+      <li><a href="/unsichtbare-zeichen-entfernen/">Unsichtbare Zeichen entfernen</a> — Zero-Width- &amp; Bidi-Zeichen prüfen</li>
+      <li><a href="/exif-entfernen/">EXIF entfernen</a> — GPS- &amp; Kameradaten aus Fotos löschen</li>
+      <li><a href="/pdf-metadaten/">PDF-Metadaten</a> — PDF-Info- &amp; XMP-Einträge bereinigen</li>
+      <li><a href="/ki-prompt-anonymisieren/">KI-Prompt anonymisieren</a> — PII &amp; API-Keys vor Claude/ChatGPT maskieren</li>
+      <li><a href="/ki-chat-export-markdown/">KI-Chat-Export → Markdown</a> — Claude-/ChatGPT-Exporte lokal lesen</li>
+      <li><a href="/muss-ich-ki-bilder-kennzeichnen/">Muss ich KI-Bilder kennzeichnen?</a> — Selbstcheck zu Art. 50 KI-VO</li>
+    </ul>
+  </section>
+</article>

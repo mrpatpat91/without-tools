@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "WITHOUT. verwendet die Kamera nur, wenn du ausdrücklich Dokumentseiten für eine lokale Scan-PDF erfasst oder im Geräte-Test eine Live-Vorschau startest.";
+"NSMicrophoneUsageDescription" = "WITHOUT. verwendet das Mikrofon nur, wenn du im Geräte-Test ausdrücklich einen Live-Pegeltest startest. Audio wird nicht aufgenommen oder gespeichert.";
+"NSSpeechRecognitionUsageDescription" = "WITHOUT. verwendet die Apple-Spracherkennung nur, nachdem du ausdrücklich eine ausgewählte lokale Audiodatei transkribierst. Die App verlangt On-Device-Erkennung und lädt das Audio nie hoch.";

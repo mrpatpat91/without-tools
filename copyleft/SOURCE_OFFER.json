@@ -1,0 +1,655 @@
+{
+  "format": 1,
+  "title": "WITHOUT. corresponding-source offer",
+  "generatedAt": "2026-08-11",
+  "retention": "Keep every published source-offer directory, its SHA256SUMS file, this manifest, the matching package-lock.json, THIRD_PARTY_LICENSES.md and deployed asset hashes for at least three years after the last distribution of that release, and longer while the related object code or applicable license requires it.",
+  "componentSelection": "When ffmpeg-build-witness.json is present, the generated release manifest replaces every legacy FFmpeg component below with the witness sources. Components whose state begins with deferred- and non-shipped build records are excluded from public release offers.",
+  "licenses": [
+    {
+      "filename": "GPL-2.0.txt",
+      "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt",
+      "localPath": "copyleft/licenses/GPL-2.0.txt",
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+    },
+    {
+      "filename": "GPL-3.0.txt",
+      "url": "https://www.gnu.org/licenses/gpl-3.0.txt",
+      "localPath": "copyleft/licenses/GPL-3.0.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "filename": "LGPL-2.0.txt",
+      "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.0.txt",
+      "localPath": "copyleft/licenses/LGPL-2.0.txt",
+      "sha256": "cc535c21133c895b56b374c8a1dc1eb948d99003ed2b47372069456b62f42b24"
+    },
+    {
+      "filename": "AGPL-3.0.txt",
+      "url": "https://www.gnu.org/licenses/agpl-3.0.txt",
+      "localPath": "copyleft/licenses/AGPL-3.0.txt",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "filename": "Apache-2.0.txt",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "localPath": "src/vendor/upscale/licenses/LICENSE-AMD-RyzenAI-SESR-Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ],
+  "components": [
+    {
+      "id": "ffmpeg-core-0.12.10-object-package",
+      "state": "historical-not-shipped",
+      "license": "GPL-2.0-or-later",
+      "filename": "core-0.12.10.tgz",
+      "url": "https://registry.npmjs.org/@ffmpeg/core/-/core-0.12.10.tgz",
+      "sha256": "d00089ce82e1bdf637ddbe42e0c3d41a1ba8cf4c9e825e7fa4d0bb970e844bd4",
+      "purpose": "Historical npm object package retained only to explain the superseded provenance gap; the controlled replacement release excludes it."
+    },
+    {
+      "id": "ffmpeg-wasm-build-recipe",
+      "state": "shipped",
+      "license": "GPL-2.0-or-later",
+      "filename": "ffmpeg.wasm-71aa99d37c02a7b4c435275ca9ef50e612f6efa1.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/ffmpeg.wasm/tar.gz/71aa99d37c02a7b4c435275ca9ef50e612f6efa1",
+      "sha256": "53c5842f160cece0e39345876f9483b56aa84b966637ff6f624353a0fa884219",
+      "upstreamRef": "ffmpeg.wasm v12.15",
+      "purpose": "The repository revision whose packages/core package manifest identifies @ffmpeg/core 0.12.10."
+    },
+    {
+      "id": "ffmpeg-n5.1.4",
+      "state": "shipped",
+      "license": "GPL-2.0-or-later",
+      "filename": "FFmpeg-4729204c17f756e186d622060088371d10b34f7e.tar.gz",
+      "url": "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/4729204c17f756e186d622060088371d10b34f7e",
+      "sha256": "0d7ad57d4dd851d577fc6c19e5cec5b6e5faaeb2dbd52ab76127e3c3763fec6d",
+      "upstreamRef": "FFmpeg n5.1.4",
+      "purpose": "The FFmpeg source revision named by the upstream Dockerfile."
+    },
+    {
+      "id": "x264",
+      "state": "provisional-legacy-resolution",
+      "license": "GPL-2.0-or-later",
+      "filename": "x264-33cac6b77d5b9259c552156013a817ab23119612.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/x264/tar.gz/33cac6b77d5b9259c552156013a817ab23119612",
+      "sha256": "75434a5a1f2d7d4314821c6054dd300731d69e2fa73314ba4a5ec9df38d4ec80",
+      "upstreamRef": "4-cores resolved on 2026-08-11",
+      "purpose": "A preserved current resolution of the mutable ref in the upstream recipe; not evidence of the historical npm build."
+    },
+    {
+      "id": "x265",
+      "state": "shipped-build-input",
+      "license": "GPL-2.0-or-later",
+      "filename": "x265-2bb5520e9596f361bf0ed81b3b8da0d7fd999069.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/x265/tar.gz/2bb5520e9596f361bf0ed81b3b8da0d7fd999069",
+      "sha256": "e5254828f5db7bc375d385e31247861d25facee87b43fa2d08ea3ab5569672ab",
+      "upstreamRef": "3.4",
+      "purpose": "Linked codec source named by the upstream recipe."
+    },
+    {
+      "id": "libvpx",
+      "state": "shipped-build-input",
+      "license": "BSD-3-Clause",
+      "filename": "libvpx-10b9492dcf05b652e2e4b370e205bd605d421972.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/libvpx/tar.gz/10b9492dcf05b652e2e4b370e205bd605d421972",
+      "sha256": "12181ed27342415e8b01bf09abfbf1dfa27a6a32f302fb78b48bd70efe50f702",
+      "upstreamRef": "v1.13.1",
+      "purpose": "Linked codec source named by the upstream recipe."
+    },
+    {
+      "id": "lame",
+      "state": "provisional-legacy-resolution",
+      "license": "LGPL-2.0-or-later",
+      "filename": "lame-2badea1974ae36cb8312afe99cff1e6b3b5decee.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/lame/tar.gz/2badea1974ae36cb8312afe99cff1e6b3b5decee",
+      "sha256": "0d97ba0776988f5730e0ce1fa936e7c5d6836c757993ba55073513fe89cf410a",
+      "upstreamRef": "master resolved on 2026-08-11",
+      "purpose": "A preserved current resolution of the mutable ref in the upstream recipe; not evidence of the historical npm build."
+    },
+    {
+      "id": "ogg",
+      "state": "shipped-build-input",
+      "license": "BSD-3-Clause",
+      "filename": "Ogg-bada45718453ac27b56773ae663f7e65112f6a6e.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/Ogg/tar.gz/bada45718453ac27b56773ae663f7e65112f6a6e",
+      "sha256": "4d61f8dfa248276c42bd5404b1a87ae9d8a0d58791f55e20018c7b39b38d8823",
+      "upstreamRef": "v1.3.4",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "theora",
+      "state": "shipped-build-input",
+      "license": "BSD-3-Clause",
+      "filename": "theora-7ffd8b2ecfc2d93ae5e16028e7528e609266bfbf.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/theora/tar.gz/7ffd8b2ecfc2d93ae5e16028e7528e609266bfbf",
+      "sha256": "c38e6a3fb19566a44dcb283323c48311dd484f1416f3f34676d3e7fd252dfbc5",
+      "upstreamRef": "v1.1.1",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "opus",
+      "state": "shipped-build-input",
+      "license": "BSD-3-Clause",
+      "filename": "opus-e85ed7726db5d677c9c0677298ea0cb9c65bdd23.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/opus/tar.gz/e85ed7726db5d677c9c0677298ea0cb9c65bdd23",
+      "sha256": "c6d574b17d70b8c289d997a8ac81314cf1fd8c52237c421b2ee34e69cea85bf8",
+      "upstreamRef": "v1.3.1",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "vorbis",
+      "state": "shipped-build-input",
+      "license": "BSD-3-Clause",
+      "filename": "vorbis-7798164043197d7e33f02de4353ce2aa5b248225.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/vorbis/tar.gz/7798164043197d7e33f02de4353ce2aa5b248225",
+      "sha256": "69b87cafe2815d02609886a63b9d4c0b7461e1e2f6ecf3960ede04053da6e96a",
+      "upstreamRef": "v1.3.3",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "zlib",
+      "state": "shipped-build-input",
+      "license": "zlib",
+      "filename": "zlib-cacf7f1d4e3d44d871b605da3b647f07d718623f.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/zlib/tar.gz/cacf7f1d4e3d44d871b605da3b647f07d718623f",
+      "sha256": "6d4d6640ca3121620995ee255945161821218752b551a1a180f4215f7d124d45",
+      "upstreamRef": "v1.2.11",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "libwebp",
+      "state": "shipped-build-input",
+      "license": "BSD-3-Clause",
+      "filename": "libwebp-ca332209cb5567c9b249c86788cb2dbf8847e760.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/libwebp/tar.gz/ca332209cb5567c9b249c86788cb2dbf8847e760",
+      "sha256": "1676107dc385f9bf6cb4c2b94d4a9359d1fd95ab6309cb587191a742df292fe2",
+      "upstreamRef": "v1.3.2",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "freetype2",
+      "state": "shipped-build-input",
+      "license": "FTL OR GPL-2.0-or-later",
+      "filename": "freetype2-6a2b3e4007e794bfc6c91030d0ed987f925164a8.tar.gz",
+      "url": "https://codeload.github.com/ffmpegwasm/freetype2/tar.gz/6a2b3e4007e794bfc6c91030d0ed987f925164a8",
+      "sha256": "09acceb42508c65b7b744cc2ad01d7548868ca57babc39f7683ec3c0f7541e8c",
+      "upstreamRef": "VER-2-10-4",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "fribidi",
+      "state": "shipped-build-input",
+      "license": "LGPL-2.1-or-later",
+      "filename": "fribidi-f9e8e71a6fbf4a4619481284c9f484d10e559995.tar.gz",
+      "url": "https://codeload.github.com/fribidi/fribidi/tar.gz/f9e8e71a6fbf4a4619481284c9f484d10e559995",
+      "sha256": "65ff6fb1a478c4d90ae16825da8c97b8a63e2674f8a2d6dae8800f89089640ba",
+      "upstreamRef": "v1.0.9",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "harfbuzz",
+      "state": "shipped-build-input",
+      "license": "MIT",
+      "filename": "harfbuzz-4a1d891c6317d2c83e5f3c2607ec5f5ccedffcde.tar.gz",
+      "url": "https://codeload.github.com/harfbuzz/harfbuzz/tar.gz/4a1d891c6317d2c83e5f3c2607ec5f5ccedffcde",
+      "sha256": "69ba7c7a42643a3654781242016dd09245cab7353fc2a02cecb710e479c9a881",
+      "upstreamRef": "5.2.0",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "libass",
+      "state": "shipped-build-input",
+      "license": "ISC",
+      "filename": "libass-d149636f502f5774ae1a8fb4c554b122674393b2.tar.gz",
+      "url": "https://codeload.github.com/libass/libass/tar.gz/d149636f502f5774ae1a8fb4c554b122674393b2",
+      "sha256": "5cfe23562fa623a3b209d156ad469aeb2e31f69bf6b256ea737d87d9ed89301d",
+      "upstreamRef": "0.15.0",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "zimg",
+      "state": "shipped-build-input",
+      "license": "WTFPL",
+      "filename": "zimg-e5b0de6bebbcbc66732ed5afaafef6b2c7dfef87.tar.gz",
+      "url": "https://codeload.github.com/sekrit-twc/zimg/tar.gz/e5b0de6bebbcbc66732ed5afaafef6b2c7dfef87",
+      "sha256": "3ab062eff30067799997bc3e911c0108a5b8cbcd6e0ef14053f17ff0ecd0add8",
+      "upstreamRef": "release-3.0.5",
+      "purpose": "Linked library source named by the upstream recipe."
+    },
+    {
+      "id": "emsdk-build-control",
+      "state": "declared-build-control",
+      "license": "MIT",
+      "filename": "emsdk-ae245715ef50e036b68a2412a323129676bf8300.tar.gz",
+      "url": "https://codeload.github.com/emscripten-core/emsdk/tar.gz/ae245715ef50e036b68a2412a323129676bf8300",
+      "sha256": "74ca62e60359fb946e297001913a1f10dbd77271ab86671f5e5c2bd1f5b89b3a",
+      "upstreamRef": "3.1.40",
+      "purpose": "Build-control source corresponding to the compiler release named by the upstream Dockerfile."
+    },
+    {
+      "id": "amd-ryzenai-sesr-model-card",
+      "state": "shipped-model-license-evidence",
+      "license": "Apache-2.0",
+      "filename": "AMD-RyzenAI-SESR-model-card-bad8fad865bfb9cc88f72818c7079c6667de4d51.md",
+      "url": "https://huggingface.co/amd/ryzenai-sesr/raw/bad8fad865bfb9cc88f72818c7079c6667de4d51/README.md",
+      "sha256": "8c4e9a98d0897a1603903917e68a2127840dc4f116838b846000a84a81be94f1",
+      "upstreamRef": "AMD ryzenai-sesr / bad8fad865bfb9cc88f72818c7079c6667de4d51",
+      "purpose": "Pinned AMD model-card metadata that expressly declares Apache-2.0 and the fixed 256×256 to 512×512 SESR contract for the shipped model."
+    },
+    {
+      "id": "amd-ryzenai-sesr-onnx-runner-reference",
+      "state": "shipped-model-reference",
+      "license": "Apache-2.0",
+      "filename": "AMD-RyzenAI-SESR-onnx-runner-bad8fad865bfb9cc88f72818c7079c6667de4d51.py",
+      "url": "https://huggingface.co/amd/ryzenai-sesr/raw/bad8fad865bfb9cc88f72818c7079c6667de4d51/onnx_runner.py",
+      "sha256": "70fe81761cb753286985b471b719959b643ebc6122dc47dd9ae2a0f875964b27",
+      "upstreamRef": "AMD ryzenai-sesr / bad8fad865bfb9cc88f72818c7079c6667de4d51",
+      "purpose": "Pinned AMD reference implementation: its default tile_overlap=8 uses reflected context padding and overlap-scaled crop/merge for SESR inference."
+    },
+    {
+      "id": "realesrgan-fa4c8a03",
+      "state": "deferred-build-source",
+      "license": "BSD-3-Clause",
+      "filename": "Real-ESRGAN-fa4c8a03ae3dbc9ea6ed471a6ab5da94ac15c2ea.tar.gz",
+      "url": "https://codeload.github.com/xinntao/Real-ESRGAN/tar.gz/fa4c8a03ae3dbc9ea6ed471a6ab5da94ac15c2ea",
+      "sha256": "0dc2284d1118260dd2aae954ea9d484a02269e207f68e296ab114246ac4b689e",
+      "upstreamRef": "v0.3.0 / fa4c8a03ae3dbc9ea6ed471a6ab5da94ac15c2ea",
+      "purpose": "Historical architecture source for a prepared Real-ESRGAN path; no Real-ESRGAN model asset is shipped in this release."
+    },
+    {
+      "id": "realesrgan-general-x4v3-checkpoint",
+      "state": "deferred-rights-review",
+      "license": "NO-SEPARATE-UPSTREAM-GRANT-FOUND",
+      "filename": "realesr-general-x4v3-v0.2.5.0.pth",
+      "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth",
+      "sha256": "8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292",
+      "upstreamRef": "Real-ESRGAN release v0.2.5.0",
+      "purpose": "Exact upstream checkpoint used by the prepared conversion. It is excluded from public releases until redistribution and commercial-use rights are explicitly confirmed."
+    },
+    {
+      "id": "onnxruntime-e0b66cad",
+      "state": "shipped-build-source",
+      "license": "MIT",
+      "filename": "onnxruntime-e0b66cad282043d4377cea5269083f17771b6dfc.tar.gz",
+      "url": "https://codeload.github.com/microsoft/onnxruntime/tar.gz/e0b66cad282043d4377cea5269083f17771b6dfc",
+      "sha256": "79a03834d974369bae29bcb60d6b4b44d4c9149c43e716bdaaee1d593c520e14",
+      "upstreamRef": "v1.21.0 / e0b66cad282043d4377cea5269083f17771b6dfc",
+      "purpose": "Exact ONNX Runtime source patched and compiled for the shipped unthreaded JSEP WebAssembly runtime."
+    },
+    {
+      "id": "eigen-1d8b82b0",
+      "state": "shipped-build-source",
+      "license": "MPL-2.0",
+      "filename": "eigen-1d8b82b0740839c0de7f1242a3585e3390ff5f33.tar.gz",
+      "url": "https://gitlab.com/libeigen/eigen/-/archive/1d8b82b0740839c0de7f1242a3585e3390ff5f33/eigen-1d8b82b0740839c0de7f1242a3585e3390ff5f33.tar.gz",
+      "sha256": "c8adb6532fbfacd2ec1418c66404159b00c34d855bdc19cefa1f0db0e5e0aa5f",
+      "upstreamRef": "1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+      "purpose": "Exact Eigen source checkout supplied read-only to the ONNX Runtime build."
+    },
+    {
+      "id": "emscripten-a9651ff5",
+      "state": "shipped-build-tool-source",
+      "license": "MIT AND NCSA",
+      "filename": "emscripten-a9651ff57165f5710bb09a5fe52590fd6ddb72df.tar.gz",
+      "url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/a9651ff57165f5710bb09a5fe52590fd6ddb72df",
+      "sha256": "6bbc7187edbb0d8788b5dc150ca35f818fceaf07df99897e36246267d8cba415",
+      "upstreamRef": "4.0.3 / a9651ff57165f5710bb09a5fe52590fd6ddb72df",
+      "purpose": "Exact Emscripten source release corresponding to the compiler used for the shipped ONNX Runtime WASM."
+    },
+    {
+      "id": "emsdk-127ce42c",
+      "state": "shipped-build-tool-source",
+      "license": "MIT",
+      "filename": "emsdk-127ce42cd5f0aabe2d9b5d636041ccef7c66d165.tar.gz",
+      "url": "https://codeload.github.com/emscripten-core/emsdk/tar.gz/127ce42cd5f0aabe2d9b5d636041ccef7c66d165",
+      "sha256": "01e37aa29fd8e3cb88d0fccdb1513066d5d5be4f1fe5d2fd36b0b131d9fbfe80",
+      "upstreamRef": "4.0.3 / 127ce42cd5f0aabe2d9b5d636041ccef7c66d165",
+      "purpose": "Exact emsdk build-control source used to install the Emscripten 4.0.3 toolchain."
+    },
+    {
+      "id": "imgly-background-removal-1.7.0",
+      "state": "shipped-build-source",
+      "license": "AGPL-3.0-only",
+      "filename": "background-removal-js-12f56cc4f2a90d624e165a715748d22efc7a1d93.tar.gz",
+      "url": "https://codeload.github.com/imgly/background-removal-js/tar.gz/12f56cc4f2a90d624e165a715748d22efc7a1d93",
+      "sha256": "0a2af4293e6a87e55ce0eeee9d20dc34107d7832cc4080f27a053d6116ed1228",
+      "upstreamRef": "12f56cc4f2a90d624e165a715748d22efc7a1d93",
+      "purpose": "Source revision matching the 1.7.0 package dependency versions. Preserve matching runtime/model hashes when this component is shipped."
+    },
+    {
+      "id": "imgly-background-removal-1.7.0-npm-package",
+      "state": "shipped-object-package",
+      "license": "AGPL-3.0-only",
+      "filename": "background-removal-1.7.0.tgz",
+      "url": "https://registry.npmjs.org/@imgly/background-removal/-/background-removal-1.7.0.tgz",
+      "sha256": "0e7b6813978296b23bb9c5fa3d86a8f8e618b88174e08d6c61f230b0e18d13e6",
+      "purpose": "The exact npm package used when the background-removal runtime is activated."
+    }
+  ],
+  "buildRecords": [
+    {
+      "id": "upscale-amd-sesr-onnxruntime-1.21.0",
+      "state": "shipped",
+      "purpose": "Immutable license, model-card, model-data and CPU-only runtime evidence for the production local 2× AMD SESR Upscale route.",
+      "sourceComponentIds": [
+        "amd-ryzenai-sesr-model-card",
+        "amd-ryzenai-sesr-onnx-runner-reference",
+        "onnxruntime-e0b66cad",
+        "eigen-1d8b82b0",
+        "emscripten-a9651ff5",
+        "emsdk-127ce42c"
+      ],
+      "artifacts": [
+        {
+          "role": "model",
+          "sourcePath": "src/vendor/upscale/sesr_nchw_fp32.onnx",
+          "distributionPath": "vendor/upscale/sesr_nchw_fp32.onnx",
+          "sha256": "4b686864a8b17cf9aaad0d787f7b7a133c95317f408cac5204701d7291199711"
+        },
+        {
+          "role": "javascript",
+          "sourcePath": "src/vendor/onnxruntime/v1.21.0-jsep-single-thread/ort-wasm-simd.jsep.mjs",
+          "distributionPath": "vendor/onnxruntime/v1.21.0-jsep-single-thread/ort-wasm-simd.jsep.mjs",
+          "sha256": "b68e0a8aafdca90dbee0fbfecffb75a1386298c4386455577f22a6dfd34cb925"
+        },
+        {
+          "role": "wasm",
+          "sourcePath": "src/vendor/onnxruntime/v1.21.0-jsep-single-thread/ort-wasm-simd.jsep.wasm",
+          "distributionPath": "vendor/onnxruntime/v1.21.0-jsep-single-thread/ort-wasm-simd.jsep.wasm",
+          "sha256": "f553e418d78fde12ca581ef5b5254890beb293f71991af50125987e62246f06a"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "model-provenance",
+          "path": "src/vendor/upscale/PROVENANCE.txt",
+          "sha256": "3af41071fc3a09155d3a0a0edf64895ea6d10bee980558864ad9963fe29c279e"
+        },
+        {
+          "id": "amd-model-card",
+          "path": "src/vendor/upscale/MODEL_CARD.md",
+          "sha256": "8c4e9a98d0897a1603903917e68a2127840dc4f116838b846000a84a81be94f1"
+        },
+        {
+          "id": "amd-tiling-reference",
+          "path": "src/vendor/upscale/ONNX_RUNNER_REFERENCE.py",
+          "sha256": "70fe81761cb753286985b471b719959b643ebc6122dc47dd9ae2a0f875964b27"
+        },
+        {
+          "id": "apache-license-text",
+          "path": "src/vendor/upscale/licenses/LICENSE-AMD-RyzenAI-SESR-Apache-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "id": "runtime-provenance-and-build-command",
+          "path": "src/vendor/onnxruntime/v1.21.0-jsep-single-thread/PROVENANCE.txt",
+          "sha256": "f9ff27b838963fc545b1ccab1c1604a52d9c9ea60340987bdc6bc81a7b09699c"
+        },
+        {
+          "id": "unthreaded-fp16-patch",
+          "path": "src/vendor/onnxruntime/patches/0001-web-unthreaded-fp16-fallback.patch",
+          "sha256": "f4b5bf4fa9892412c97e07ec7b8c675bb3817e23a7d4218145e64b5a3e5e9f27"
+        },
+        {
+          "id": "unthreaded-loader-patch",
+          "path": "src/vendor/onnxruntime/patches/0004-web-unthreaded-jsep-loader.patch",
+          "sha256": "08f686bb9a5fca3f6e91009f84dcb51fa565ff6fc094812980112095126444fd"
+        }
+      ]
+    },
+    {
+      "id": "background-imgly-onnxruntime-1.21.0",
+      "state": "shipped",
+      "purpose": "Immutable source, model-data, transformation and runtime evidence for the production local Background Removal route.",
+      "sourceComponentIds": [
+        "imgly-background-removal-1.7.0",
+        "imgly-background-removal-1.7.0-npm-package",
+        "onnxruntime-e0b66cad",
+        "eigen-1d8b82b0",
+        "emscripten-a9651ff5",
+        "emsdk-127ce42c"
+      ],
+      "artifacts": [
+        {
+          "role": "resource-map",
+          "sourcePath": "src/vendor/background-removal/resources.json",
+          "distributionPath": "vendor/background-removal/resources.json",
+          "sha256": "db2e1f93728094e82babf56be52f3e1ca14dadc4f146561686dbfa5d6e05d463"
+        },
+        {
+          "role": "wasm-segment",
+          "sourcePath": "src/vendor/background-removal/d660cd953130a78132a52a13e93decf441edb0fb48bbf77b0b0d9b3c14cd4dbd",
+          "distributionPath": "vendor/background-removal/d660cd953130a78132a52a13e93decf441edb0fb48bbf77b0b0d9b3c14cd4dbd",
+          "sha256": "d660cd953130a78132a52a13e93decf441edb0fb48bbf77b0b0d9b3c14cd4dbd"
+        },
+        {
+          "role": "wasm-segment",
+          "sourcePath": "src/vendor/background-removal/c2774ee8f3c8d79170b06dc88fc2db151b8d84730131a71d9b2377107d167600",
+          "distributionPath": "vendor/background-removal/c2774ee8f3c8d79170b06dc88fc2db151b8d84730131a71d9b2377107d167600",
+          "sha256": "c2774ee8f3c8d79170b06dc88fc2db151b8d84730131a71d9b2377107d167600"
+        },
+        {
+          "role": "wasm-segment",
+          "sourcePath": "src/vendor/background-removal/04d317bcbb86a92e09880d704355aa9abff0840c5183c886e1e56c626c9fca4d",
+          "distributionPath": "vendor/background-removal/04d317bcbb86a92e09880d704355aa9abff0840c5183c886e1e56c626c9fca4d",
+          "sha256": "04d317bcbb86a92e09880d704355aa9abff0840c5183c886e1e56c626c9fca4d"
+        },
+        {
+          "role": "wasm-segment",
+          "sourcePath": "src/vendor/background-removal/a299391d59709001c90299aa8315193a2cbd5805a2aa7112a493d9feebbeb6d9",
+          "distributionPath": "vendor/background-removal/a299391d59709001c90299aa8315193a2cbd5805a2aa7112a493d9feebbeb6d9",
+          "sha256": "a299391d59709001c90299aa8315193a2cbd5805a2aa7112a493d9feebbeb6d9"
+        },
+        {
+          "role": "javascript-segment",
+          "sourcePath": "src/vendor/background-removal/f1ad6ed2944d88a0c99221098658d1d09f44d8f15d6a3ff4d4d23c177c478767",
+          "distributionPath": "vendor/background-removal/f1ad6ed2944d88a0c99221098658d1d09f44d8f15d6a3ff4d4d23c177c478767",
+          "sha256": "f1ad6ed2944d88a0c99221098658d1d09f44d8f15d6a3ff4d4d23c177c478767"
+        },
+        {
+          "role": "javascript-loader",
+          "sourcePath": "src/vendor/background-removal/ort-wasm-simd.mjs",
+          "distributionPath": "vendor/background-removal/ort-wasm-simd.mjs",
+          "sha256": "f1ad6ed2944d88a0c99221098658d1d09f44d8f15d6a3ff4d4d23c177c478767"
+        },
+        {
+          "role": "direct-wasm",
+          "sourcePath": "src/vendor/background-removal/ort-wasm-simd.wasm",
+          "distributionPath": "vendor/background-removal/ort-wasm-simd.wasm",
+          "sha256": "d155601951e5d64e8c57014eab8efd5099edf11726aa97166ba681e4f0b5c3e9"
+        },
+        {
+          "role": "license-notice",
+          "sourcePath": "src/vendor/background-removal/licenses/LICENSE-ndarray-MIT.txt",
+          "distributionPath": "vendor/background-removal/licenses/LICENSE-ndarray-MIT.txt",
+          "sha256": "1e324040c82f4e760e3288ee6178c696f005b5460cffb6f056de58dfe6b2e7e0"
+        },
+        {
+          "role": "model-notice",
+          "sourcePath": "src/vendor/background-removal/licenses/NOTICE-ISNET.txt",
+          "distributionPath": "vendor/background-removal/licenses/NOTICE-ISNET.txt",
+          "sha256": "d4791c565bfbeafb24e1efdd9cbab3c0f67f022a590e9eabd594f1a997c7baf7"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/a2a1f2d68cd58b5a6262755e434dee496fc0f27c0ba8fcbb5d57c56ffa1bb15f",
+          "distributionPath": "vendor/background-removal/a2a1f2d68cd58b5a6262755e434dee496fc0f27c0ba8fcbb5d57c56ffa1bb15f",
+          "sha256": "a2a1f2d68cd58b5a6262755e434dee496fc0f27c0ba8fcbb5d57c56ffa1bb15f"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/26a663c5a768f39155009f52e0f66815f36983ae275eec676365f7d09ef97edd",
+          "distributionPath": "vendor/background-removal/26a663c5a768f39155009f52e0f66815f36983ae275eec676365f7d09ef97edd",
+          "sha256": "26a663c5a768f39155009f52e0f66815f36983ae275eec676365f7d09ef97edd"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/a984abd436e7a8119dc170730260a37436ce0d0542984b71c5a1a386777ab7fd",
+          "distributionPath": "vendor/background-removal/a984abd436e7a8119dc170730260a37436ce0d0542984b71c5a1a386777ab7fd",
+          "sha256": "a984abd436e7a8119dc170730260a37436ce0d0542984b71c5a1a386777ab7fd"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/90741e8ae8b47de7666ae4163ba26087500d534973a853bbd02cea715f24b5ee",
+          "distributionPath": "vendor/background-removal/90741e8ae8b47de7666ae4163ba26087500d534973a853bbd02cea715f24b5ee",
+          "sha256": "90741e8ae8b47de7666ae4163ba26087500d534973a853bbd02cea715f24b5ee"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/cad6b95099faeba3ea1299d717990453208cc075b53332db9123a4e2bdaf160c",
+          "distributionPath": "vendor/background-removal/cad6b95099faeba3ea1299d717990453208cc075b53332db9123a4e2bdaf160c",
+          "sha256": "cad6b95099faeba3ea1299d717990453208cc075b53332db9123a4e2bdaf160c"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/c9f954707cb992edf62319d9aed365b4fc9ec3f08693a020db30040c0f953198",
+          "distributionPath": "vendor/background-removal/c9f954707cb992edf62319d9aed365b4fc9ec3f08693a020db30040c0f953198",
+          "sha256": "c9f954707cb992edf62319d9aed365b4fc9ec3f08693a020db30040c0f953198"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/f6e7e01556358ed875f260bdfb22fb6f7213ac6fd4098ed72c0e7af081f0c23c",
+          "distributionPath": "vendor/background-removal/f6e7e01556358ed875f260bdfb22fb6f7213ac6fd4098ed72c0e7af081f0c23c",
+          "sha256": "f6e7e01556358ed875f260bdfb22fb6f7213ac6fd4098ed72c0e7af081f0c23c"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/7b64520a3747dd5dcf6ac48f612504bb3b1e273a08b42b5a7efd614b9e4a397c",
+          "distributionPath": "vendor/background-removal/7b64520a3747dd5dcf6ac48f612504bb3b1e273a08b42b5a7efd614b9e4a397c",
+          "sha256": "7b64520a3747dd5dcf6ac48f612504bb3b1e273a08b42b5a7efd614b9e4a397c"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/bbf8e366b8f11bb64e60c8532fc2ffed21535fa1cf981464ac45485972107855",
+          "distributionPath": "vendor/background-removal/bbf8e366b8f11bb64e60c8532fc2ffed21535fa1cf981464ac45485972107855",
+          "sha256": "bbf8e366b8f11bb64e60c8532fc2ffed21535fa1cf981464ac45485972107855"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/12086412521285f855c2921ae13d3370ab243c9a250ebe340430075780f4624b",
+          "distributionPath": "vendor/background-removal/12086412521285f855c2921ae13d3370ab243c9a250ebe340430075780f4624b",
+          "sha256": "12086412521285f855c2921ae13d3370ab243c9a250ebe340430075780f4624b"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/ea46f83f60203065638f183fc8a5446dfc28a163d7ba1922fc3bc6cf40347fa2",
+          "distributionPath": "vendor/background-removal/ea46f83f60203065638f183fc8a5446dfc28a163d7ba1922fc3bc6cf40347fa2",
+          "sha256": "ea46f83f60203065638f183fc8a5446dfc28a163d7ba1922fc3bc6cf40347fa2"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/417316220b16ddd1c2a4730a315206ec0405aac7b64a878bdbe514e687b07b6f",
+          "distributionPath": "vendor/background-removal/417316220b16ddd1c2a4730a315206ec0405aac7b64a878bdbe514e687b07b6f",
+          "sha256": "417316220b16ddd1c2a4730a315206ec0405aac7b64a878bdbe514e687b07b6f"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/c1eba9d5d2ee58ba832bf98b50624ea8813f2279505643401c23674c6b326d0b",
+          "distributionPath": "vendor/background-removal/c1eba9d5d2ee58ba832bf98b50624ea8813f2279505643401c23674c6b326d0b",
+          "sha256": "c1eba9d5d2ee58ba832bf98b50624ea8813f2279505643401c23674c6b326d0b"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/378cd0ab154b324c0b1fe3136a605a8618865d4ce38824a30c938cc1e6312ce4",
+          "distributionPath": "vendor/background-removal/378cd0ab154b324c0b1fe3136a605a8618865d4ce38824a30c938cc1e6312ce4",
+          "sha256": "378cd0ab154b324c0b1fe3136a605a8618865d4ce38824a30c938cc1e6312ce4"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/f69890cf74d0a687904dd088c0aaadce598c8bc217366ebee6993eadd4d56208",
+          "distributionPath": "vendor/background-removal/f69890cf74d0a687904dd088c0aaadce598c8bc217366ebee6993eadd4d56208",
+          "sha256": "f69890cf74d0a687904dd088c0aaadce598c8bc217366ebee6993eadd4d56208"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/ef7fb517ae63534f48efa657702b3821fb5d59e4fd372016793edc0389341cc0",
+          "distributionPath": "vendor/background-removal/ef7fb517ae63534f48efa657702b3821fb5d59e4fd372016793edc0389341cc0",
+          "sha256": "ef7fb517ae63534f48efa657702b3821fb5d59e4fd372016793edc0389341cc0"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/dd4fad06953738263bc4d5f94974376467fc74081cba665cef18af8223894ed4",
+          "distributionPath": "vendor/background-removal/dd4fad06953738263bc4d5f94974376467fc74081cba665cef18af8223894ed4",
+          "sha256": "dd4fad06953738263bc4d5f94974376467fc74081cba665cef18af8223894ed4"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/fa3e4102c796fb6d1dab5417c5c0b4b5d219e6b9624d045d7361a033e7db183f",
+          "distributionPath": "vendor/background-removal/fa3e4102c796fb6d1dab5417c5c0b4b5d219e6b9624d045d7361a033e7db183f",
+          "sha256": "fa3e4102c796fb6d1dab5417c5c0b4b5d219e6b9624d045d7361a033e7db183f"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/9f0512f9be98be0f44ad2f9ec9fe706ae626f2037aca910df6d1396a06a30d41",
+          "distributionPath": "vendor/background-removal/9f0512f9be98be0f44ad2f9ec9fe706ae626f2037aca910df6d1396a06a30d41",
+          "sha256": "9f0512f9be98be0f44ad2f9ec9fe706ae626f2037aca910df6d1396a06a30d41"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/391ce9664d3a506e4333adb82581fc2dc6fbef0354f497ab417c050cb6eba6c4",
+          "distributionPath": "vendor/background-removal/391ce9664d3a506e4333adb82581fc2dc6fbef0354f497ab417c050cb6eba6c4",
+          "sha256": "391ce9664d3a506e4333adb82581fc2dc6fbef0354f497ab417c050cb6eba6c4"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/7b95dd2733643f999b985105afb755122ca36de12decadc7855ebfbdab6920e6",
+          "distributionPath": "vendor/background-removal/7b95dd2733643f999b985105afb755122ca36de12decadc7855ebfbdab6920e6",
+          "sha256": "7b95dd2733643f999b985105afb755122ca36de12decadc7855ebfbdab6920e6"
+        },
+        {
+          "role": "model-segment",
+          "sourcePath": "src/vendor/background-removal/af8fb2b72ffb03ed999778c4de73fd4ade196890be6e0253230b198dd11e9db0",
+          "distributionPath": "vendor/background-removal/af8fb2b72ffb03ed999778c4de73fd4ade196890be6e0253230b198dd11e9db0",
+          "sha256": "af8fb2b72ffb03ed999778c4de73fd4ade196890be6e0253230b198dd11e9db0"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "background-provenance-and-build-recipe",
+          "path": "src/vendor/background-removal/PROVENANCE.txt",
+          "sha256": "508707b645f24d267241437ca326da2d7068d3c3dffa170dd65fbee9cd018742"
+        },
+        {
+          "id": "background-downstream-modifications",
+          "path": "copyleft/MODIFICATIONS.md",
+          "sha256": "63f1d53883effcaf7a757c01280f664f9fdba3808c2f66e9a89b7bbf8c45dbcd"
+        },
+        {
+          "id": "background-raw-emscripten-runtime-input",
+          "path": "src/vendor/background-removal/build-inputs/ort-wasm-simd.emscripten-4.0.3.mjs",
+          "sha256": "2141d49a5b7ab6a73a366ceab521306d479c4d38314fc8a0a25969ffc818a754"
+        },
+        {
+          "id": "background-unthreaded-runtime-patch",
+          "path": "src/vendor/background-removal/patches/0001-preserve-emscripten-var-declaration.patch",
+          "sha256": "c935640b1c77cb71c4ecd0ee1df57f5408556f046f35d93822e220c7b25232e2"
+        },
+        {
+          "id": "background-runtime-rebuild-recipe",
+          "path": "scripts/rebuild-background-runtime.mjs",
+          "sha256": "fb047f285c498edcd4bf02691f04f9905e594868b4c568af15ab8ba62f3acb40"
+        },
+        {
+          "id": "background-csp-adapter-patch",
+          "path": "scripts/patch-csp-dependencies.mjs",
+          "sha256": "2713e8bbb15942d43eb0888fd17449abcdba7de47b89b990d2e4a28d2c2aa610"
+        },
+        {
+          "id": "unthreaded-fp16-patch",
+          "path": "src/vendor/onnxruntime/patches/0001-web-unthreaded-fp16-fallback.patch",
+          "sha256": "f4b5bf4fa9892412c97e07ec7b8c675bb3817e23a7d4218145e64b5a3e5e9f27"
+        },
+        {
+          "id": "pinned-eigen-source-patch",
+          "path": "src/vendor/onnxruntime/patches/0002-use-pinned-eigen-source.patch",
+          "sha256": "ed87c2620ef0bd9cad009dfba658736378b3d37e7673272f90704bdd5cde956f"
+        },
+        {
+          "id": "toolchain-warning-policy-patch",
+          "path": "src/vendor/onnxruntime/patches/0003-web-build-does-not-promote-toolchain-warnings.patch",
+          "sha256": "532cb591c679ab3331d97214d24b0c6e1c2cb9b2abe6fecc63509aa217399b5a"
+        }
+      ]
+    }
+  ]
+}

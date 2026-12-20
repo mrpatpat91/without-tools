@@ -1,0 +1,60 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+describe('local OCR runtime supply chain', () => {
+  it('pins and patches the exact Tesseract worker without dynamic code or shared-memory fallbacks', () => {
+    const patcher = readFileSync(new URL('../../scripts/patch-csp-dependencies.mjs', import.meta.url), 'utf8')
+    expect(patcher).toContain("relative: 'node_modules/tesseract.js/dist/worker.min.js'")
+    expect(patcher).toContain("originalHash: '38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842'")
+    expect(patcher).toContain("patchedHash: 'd057159e599d4eec14c1d222bd21d4931fd239a932e8496c784a5020b54a887d'")
+    expect(patcher).toContain("relative: 'node_modules/tesseract.js/src/worker/browser/defaultOptions.js'")
+    expect(patcher).toContain("patchedHash: '1ebd2f00ff5535a6de6c11537cf4d6b5dfafd6b2c309318990dabc5f732206de'")
+    expect(patcher).toContain("relative: 'node_modules/regenerator-runtime/runtime.js'")
+    expect(patcher).toContain("patchedHash: 'c7e6b75393230b3c53cfd1701ae855ce0067b08a2dcdacd6a23e08bb6729c5f3'")
+    expect(patcher).toContain("['SharedArrayBuffer', /SharedArrayBuffer/u]")
+    expect(patcher).toContain("['Atomics', /\\bAtomics\\b/u]")
+    expect(patcher).toContain("['pthread', /pthread/iu]")
+    expect(patcher).toContain("['dynamic Function constructor', /(?:\\bnew\\s+)?\\bFunction\\s*\\(/u]")
+    expect(patcher).toContain('CSP patch left a remote URL fallback')
+  })
+
+  it('copies only the pinned non-SIMD, non-threaded LSTM core and two local languages', () => {
+    const sync = readFileSync(new URL('../../scripts/sync-local-assets.mjs', import.meta.url), 'utf8')
+    expect(sync).toContain("if (await catalogToolIsReady('ocr')) await copyTesseractAssets()")
+    expect(sync).toContain("'tesseract-core-lstm.js'")
+    expect(sync).toContain("'tesseract-core-lstm.wasm'")
+    expect(sync).toContain("'deu.traineddata.gz'")
+    expect(sync).toContain("'eng.traineddata.gz'")
+    expect(sync).toContain("'4.0.0_best_int'")
+    expect(sync).not.toContain("'4.0.0', 'deu.traineddata.gz'")
+    expect(sync).not.toContain("'4.0.0', 'eng.traineddata.gz'")
+    expect(sync).not.toContain("['core/tesseract-core-simd")
+    expect(sync).not.toContain("['core/tesseract-core-simd-threaded")
+    expect(sync).toContain("'LICENSE-traineddata-Apache-2.0.md'")
+    expect(sync).not.toContain('LICENSE-traineddata-MIT')
+    expect(sync).toContain("'v6.0.1-csp-d057159e-note-0ac16e79'")
+    expect(sync).toContain("const upstreamHash = '220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b'")
+    expect(sync).toContain("const shippedHash = '0ac16e7963cf8141a517e6e58f84e9b3669d15818ca5a11f8340ee0f9de4cf7c'")
+    expect(sync).toContain('const expectedOffset = 2586152')
+    expect(sync).toContain("patched.write('NOTE', offset, 4, 'ascii')")
+    expect(sync).toContain('WebAssembly.validate(patched)')
+    expect(sync).not.toContain("'v6.0.1-csp-d057159e'")
+  })
+
+  it('uses a same-origin dedicated worker and the explicit immutable single-thread core path', () => {
+    const tool = readFileSync(new URL('../tools/ocr.ts', import.meta.url), 'utf8')
+    expect(tool).toContain("const OCR_RUNTIME_BASE = '/vendor/tesseract/v6.0.1-csp-d057159e-note-0ac16e79/'")
+    expect(tool).not.toContain('/vendor/tesseract/v6.0.1-csp-d057159e/')
+    expect(tool).toContain('workerBlobURL: false')
+    expect(tool).toContain("corePath: new URL('tesseract-core-lstm.js', base).href")
+    expect(tool).toContain("langPath: new URL('lang/', base).href")
+    expect(tool).toContain("cacheMethod: 'none'")
+    expect(tool).not.toContain('cachePath:')
+    expect(tool).toContain('if (base.origin !== window.location.origin)')
+  })
+
+  it('keeps the production dynamic-constructor audit case-sensitive', () => {
+    const audit = readFileSync(new URL('../../scripts/audit-security.mjs', import.meta.url), 'utf8')
+    expect(audit).toContain("(?-i:${joinToken('Func', 'tion')})")
+  })
+})

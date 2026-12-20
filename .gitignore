@@ -1,0 +1,30 @@
+# Logs
+logs
+*.log
+!copyleft/ffmpeg-build/logs/
+copyleft/ffmpeg-build/logs/*
+!copyleft/ffmpeg-build/logs/ffmpeg-build-20260811T051304Z.log
+!copyleft/ffmpeg-build/evidence/ffmpeg-config.log
+!copyleft/ffmpeg-build/evidence/ffmpeg-wasm-esm.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+/public/vendor/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

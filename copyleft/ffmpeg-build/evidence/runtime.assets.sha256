@@ -1,0 +1,4 @@
+733da05e9fa38ef52e7baef631afc6b6524f807b7cf8a84dcb23fbe8c1859c6c  dist/esm/ffmpeg-core.js
+2bdb8d6381d16c7c40fdf8743551bd6eab4d9afed9495dfd1ce0da1f663d332a  dist/esm/ffmpeg-core.wasm
+27fc9c4d4f0bbeffa7b927085a0a4bcf3fa17f2147d6780249d3c6c14ec9de5b  dist/umd/ffmpeg-core.js
+2bdb8d6381d16c7c40fdf8743551bd6eab4d9afed9495dfd1ce0da1f663d332a  dist/umd/ffmpeg-core.wasm

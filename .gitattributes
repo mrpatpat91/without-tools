@@ -1,0 +1,6 @@
+src/vendor/upscale/*.onnx binary
+src/vendor/whisper/*.bin binary
+src/vendor/whisper/*.wasm binary
+src/vendor/cv/fonts/*.ttf binary
+src/vendor/** -whitespace
+copyleft/ffmpeg-build/** -whitespace

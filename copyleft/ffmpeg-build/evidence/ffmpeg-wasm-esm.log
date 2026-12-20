@@ -1,0 +1,623 @@
++ set -euo pipefail
++ EXPORT_NAME=createFFmpegCore
++ CONF_FLAGS=(-I. -I./src/fftools -I$INSTALL_DIR/include -L$INSTALL_DIR/lib -Llibavcodec -Llibavdevice -Llibavfilter -Llibavformat -Llibavutil -Llibpostproc -Llibswresample -Llibswscale -lavcodec -lavdevice -lavfilter -lavformat -lavutil -lpostproc -lswresample -lswscale -Wno-deprecated-declarations $LDFLAGS -sENVIRONMENT=worker -sWASM_BIGINT -sMODULARIZE ${FFMPEG_MT:+ -sINITIAL_MEMORY=1024MB} ${FFMPEG_MT:+ -sPTHREAD_POOL_SIZE=32} ${FFMPEG_ST:+ -sINITIAL_MEMORY=32MB -sALLOW_MEMORY_GROWTH} -sEXPORT_NAME="$EXPORT_NAME" -sEXPORTED_FUNCTIONS=$(node src/bind/ffmpeg/export.js) -sEXPORTED_RUNTIME_METHODS=$(node src/bind/ffmpeg/export-runtime.js) -lworkerfs.js --pre-js src/bind/ffmpeg/bind.js src/fftools/cmdutils.c src/fftools/ffmpeg.c src/fftools/ffmpeg_filter.c src/fftools/ffmpeg_hw.c src/fftools/ffmpeg_mux.c src/fftools/ffmpeg_opt.c src/fftools/opt_common.c src/fftools/ffprobe.c)
+++ node src/bind/ffmpeg/export.js
+++ node src/bind/ffmpeg/export-runtime.js
++ emcc -I. -I./src/fftools -I/opt/include -L/opt/lib -Llibavcodec -Llibavdevice -Llibavfilter -Llibavformat -Llibavutil -Llibpostproc -Llibswresample -Llibswscale -lavcodec -lavdevice -lavfilter -lavformat -lavutil -lpostproc -lswresample -lswscale -Wno-deprecated-declarations -L/opt/lib -I/opt/include -sENVIRONMENT=worker -sWASM_BIGINT -sMODULARIZE -sINITIAL_MEMORY=32MB -sALLOW_MEMORY_GROWTH -sEXPORT_NAME=createFFmpegCore -sEXPORTED_FUNCTIONS=_ffmpeg,_abort,_malloc,_ffprobe -sEXPORTED_RUNTIME_METHODS=FS,setValue,getValue,UTF8ToString,lengthBytesUTF8,stringToUTF8 -lworkerfs.js --pre-js src/bind/ffmpeg/bind.js src/fftools/cmdutils.c src/fftools/ffmpeg.c src/fftools/ffmpeg_filter.c src/fftools/ffmpeg_hw.c src/fftools/ffmpeg_mux.c src/fftools/ffmpeg_opt.c src/fftools/opt_common.c src/fftools/ffprobe.c -lx264 -lvpx -lmp3lame -lopus -lz -sEXPORT_ES6 -o dist/esm/ffmpeg-core.js
+src/fftools/cmdutils.c:189:18: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    while (child = av_opt_child_class_iterate(class, &iter))
+           ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/cmdutils.c:189:18: note: place parentheses around the assignment to silence this warning
+    while (child = av_opt_child_class_iterate(class, &iter))
+                 ^
+           (                                               )
+src/fftools/cmdutils.c:189:18: note: use '==' to turn this assignment into an equality comparison
+    while (child = av_opt_child_class_iterate(class, &iter))
+                 ^
+                 ==
+src/fftools/cmdutils.c:301:79: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+        *(int64_t *)dst = parse_number_or_die(opt, arg, OPT_INT64, INT64_MIN, INT64_MAX);
+                          ~~~~~~~~~~~~~~~~~~~                                 ^~~~~~~~~
+/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h:46:21: note: expanded from macro 'INT64_MAX'
+#define INT64_MAX  (0x7fffffffffffffff)
+                    ^~~~~~~~~~~~~~~~~~
+src/fftools/cmdutils.c:456:12: warning: assigning to 'const unsigned char *' from 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    for (p = a; *p; p++)
+           ^ ~
+src/fftools/cmdutils.c:465:12: warning: assigning to 'const unsigned char *' from 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    for (p = a; *p; p++) {
+           ^ ~
+src/fftools/cmdutils.c:925:13: warning: 4 enumeration values not handled in switch: 'AVMEDIA_TYPE_UNKNOWN', 'AVMEDIA_TYPE_DATA', 'AVMEDIA_TYPE_ATTACHMENT'... [-Wswitch]
+    switch (st->codecpar->codec_type) {
+            ^~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/cmdutils.c:940:14: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    while (t = av_dict_get(opts, "", t, AV_DICT_IGNORE_SUFFIX)) {
+           ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/cmdutils.c:940:14: note: place parentheses around the assignment to silence this warning
+    while (t = av_dict_get(opts, "", t, AV_DICT_IGNORE_SUFFIX)) {
+             ^
+           (                                                  )
+src/fftools/cmdutils.c:940:14: note: use '==' to turn this assignment into an equality comparison
+    while (t = av_dict_get(opts, "", t, AV_DICT_IGNORE_SUFFIX)) {
+             ^
+             ==
+6 warnings generated.
+src/fftools/ffmpeg.c:272:18: warning: assigning to 'int8_t *' (aka 'signed char *') from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types with different sign [-Wpointer-sign]
+    dst          = frame->data    [0];
+                 ^ ~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg.c:275:29: warning: passing 'int8_t *' (aka 'signed char *') to parameter of type 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types with different sign [-Wpointer-sign]
+        sub2video_copy_rect(dst, dst_linesize, frame->width, frame->height, sub->rects[i]);
+                            ^~~
+src/fftools/ffmpeg.c:192:42: note: passing argument to parameter 'dst' here
+static void sub2video_copy_rect(uint8_t *dst, int dst_linesize, int w, int h,
+                                         ^
+src/fftools/ffmpeg.c:345:41: warning: macro 'ATOMIC_VAR_INIT' has been marked as deprecated [-Wdeprecated-pragma]
+static atomic_int transcode_init_done = ATOMIC_VAR_INIT(0);
+                                        ^
+/emsdk/upstream/lib/clang/17/include/stdatomic.h:61:41: note: macro marked 'deprecated' here
+#pragma clang deprecated(ATOMIC_VAR_INIT)
+                                        ^
+src/fftools/ffmpeg.c:1724:35: warning: passing 'char *' to parameter of type 'const unsigned char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        avio_write(progress_avio, buf_script.str,
+                                  ^~~~~~~~~~~~~~
+./libavformat/avio.h:428:54: note: passing argument to parameter 'buf' here
+void avio_write(AVIOContext *s, const unsigned char *buf, int size);
+                                                     ^
+src/fftools/ffmpeg.c:1977:13: warning: 5 enumeration values not handled in switch: 'AVMEDIA_TYPE_UNKNOWN', 'AVMEDIA_TYPE_DATA', 'AVMEDIA_TYPE_SUBTITLE'... [-Wswitch]
+    switch (ifilter->ist->st->codecpar->codec_type) {
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg.c:1995:12: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    if (sd = av_frame_get_side_data(frame, AV_FRAME_DATA_DISPLAYMATRIX)) {
+        ~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg.c:1995:12: note: place parentheses around the assignment to silence this warning
+    if (sd = av_frame_get_side_data(frame, AV_FRAME_DATA_DISPLAYMATRIX)) {
+           ^
+        (                                                              )
+src/fftools/ffmpeg.c:1995:12: note: use '==' to turn this assignment into an equality comparison
+    if (sd = av_frame_get_side_data(frame, AV_FRAME_DATA_DISPLAYMATRIX)) {
+           ^
+           ==
+src/fftools/ffmpeg.c:2536:17: warning: 5 enumeration values not handled in switch: 'AVMEDIA_TYPE_UNKNOWN', 'AVMEDIA_TYPE_DATA', 'AVMEDIA_TYPE_SUBTITLE'... [-Wswitch]
+        switch (ist->dec_ctx->codec_type) {
+                ^~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg.c:2819:13: warning: 5 enumeration values not handled in switch: 'AVMEDIA_TYPE_UNKNOWN', 'AVMEDIA_TYPE_DATA', 'AVMEDIA_TYPE_SUBTITLE'... [-Wswitch]
+    switch (par_dst->codec_type) {
+            ^~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg.c:2886:20: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        av_strlcpy(encoder_string, LIBAVCODEC_IDENT " ", encoder_string_len);
+                   ^~~~~~~~~~~~~~
+./libavutil/avstring.h:101:25: note: passing argument to parameter 'dst' here
+size_t av_strlcpy(char *dst, const char *src, size_t size);
+                        ^
+src/fftools/ffmpeg.c:2888:20: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        av_strlcpy(encoder_string, "Lavc ", encoder_string_len);
+                   ^~~~~~~~~~~~~~
+./libavutil/avstring.h:101:25: note: passing argument to parameter 'dst' here
+size_t av_strlcpy(char *dst, const char *src, size_t size);
+                        ^
+src/fftools/ffmpeg.c:2889:16: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    av_strlcat(encoder_string, ost->enc->name, encoder_string_len);
+               ^~~~~~~~~~~~~~
+./libavutil/avstring.h:119:25: note: passing argument to parameter 'dst' here
+size_t av_strlcat(char *dst, const char *src, size_t size);
+                        ^
+src/fftools/ffmpeg.c:2890:49: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    av_dict_set(&ost->st->metadata, "encoder",  encoder_string,
+                                                ^~~~~~~~~~~~~~
+./libavutil/dict.h:128:65: note: passing argument to parameter 'value' here
+int av_dict_set(AVDictionary **pm, const char *key, const char *value, int flags);
+                                                                ^
+src/fftools/ffmpeg.c:3254:49: warning: passing 'uint32_t *' (aka 'unsigned int *') to parameter of type 'int32_t *' (aka 'int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+                        av_display_rotation_set((uint32_t *)dst, 0);
+                                                ^~~~~~~~~~~~~~~
+./libavutil/display.h:97:38: note: passing argument to parameter 'matrix' here
+void av_display_rotation_set(int32_t matrix[9], double angle);
+                                     ^
+src/fftools/ffmpeg.c:4586:25: warning: macro 'ATOMIC_VAR_INIT' has been marked as deprecated [-Wdeprecated-pragma]
+  transcode_init_done = ATOMIC_VAR_INIT(0);
+                        ^
+/emsdk/upstream/lib/clang/17/include/stdatomic.h:61:41: note: macro marked 'deprecated' here
+#pragma clang deprecated(ATOMIC_VAR_INIT)
+                                        ^
+14 warnings generated.
+src/fftools/ffmpeg_filter.c:305:21: warning: assigning to 'uint8_t *' (aka 'unsigned char *') from 'char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    ifilter->name   = describe_filter_link(fg, in, 1);
+                    ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_filter.c:342:26: warning: assigning to 'uint8_t *' (aka 'unsigned char *') from 'char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        ofilter->name    = describe_filter_link(fg, cur, 0);
+                         ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_filter.c:894:35: warning: floating-point comparison is always true; constant cannot be represented exactly in type 'float' [-Wliteral-range]
+        if (audio_drift_threshold != 0.1)
+            ~~~~~~~~~~~~~~~~~~~~~ ^  ~~~
+3 warnings generated.
+src/fftools/ffmpeg_opt.c:353:87: warning: implicit conversion from 'long long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+        { "abort_on"           , NULL, 0, AV_OPT_TYPE_FLAGS, { .i64 = 0 }, INT64_MIN, INT64_MAX,           .unit = "flags" },
+        ~                                                                             ^~~~~~~~~
+/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h:46:21: note: expanded from macro 'INT64_MAX'
+#define INT64_MAX  (0x7fffffffffffffff)
+                    ^~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:427:14: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    if (sync = strchr(map, ',')) {
+        ~~~~~^~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:427:14: note: place parentheses around the assignment to silence this warning
+    if (sync = strchr(map, ',')) {
+             ^
+        (                      )
+src/fftools/ffmpeg_opt.c:427:14: note: use '==' to turn this assignment into an equality comparison
+    if (sync = strchr(map, ',')) {
+             ^
+             ==
+src/fftools/ffmpeg_opt.c:466:26: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+        if (allow_unused = strchr(map, '?'))
+            ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:466:26: note: place parentheses around the assignment to silence this warning
+        if (allow_unused = strchr(map, '?'))
+                         ^
+            (                              )
+src/fftools/ffmpeg_opt.c:466:26: note: use '==' to turn this assignment into an equality comparison
+        if (allow_unused = strchr(map, '?'))
+                         ^
+                         ==
+src/fftools/ffmpeg_opt.c:592:22: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    if (allow_unused = strchr(mapchan, '?'))
+        ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:592:22: note: place parentheses around the assignment to silence this warning
+    if (allow_unused = strchr(mapchan, '?'))
+                     ^
+        (                                  )
+src/fftools/ffmpeg_opt.c:592:22: note: use '==' to turn this assignment into an equality comparison
+    if (allow_unused = strchr(mapchan, '?'))
+                     ^
+                     ==
+src/fftools/ffmpeg_opt.c:851:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(codec_names, str, codec_name, s, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:898:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(codec_tags, str, codec_tag, ic, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:912:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(discard, str, discard_str, ic, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:961:13: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+            MATCH_PER_STREAM_OPT(frame_rates, str, framerate, ic, st);
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:972:13: warning: assigning to 'const char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+            MATCH_PER_STREAM_OPT(hwaccels, str, hwaccel, ic, st);
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:973:13: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+            MATCH_PER_STREAM_OPT(hwaccel_output_formats, str,
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1029:13: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+            MATCH_PER_STREAM_OPT(hwaccel_devices, str, hwaccel_device, ic, st);
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1050:13: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+            MATCH_PER_STREAM_OPT(canvas_sizes, str, canvas_size, ic, st);
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1215:58: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+            av_dict_set(&o->g->format_opts, "ch_layout", o->audio_ch_layouts[o->nb_audio_ch_layouts - 1].u.str, 0);
+                                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./libavutil/dict.h:128:65: note: passing argument to parameter 'value' here
+int av_dict_set(AVDictionary **pm, const char *key, const char *value, int flags);
+                                                                ^
+src/fftools/ffmpeg_opt.c:1226:25: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+                        o->frame_rates[o->nb_frame_rates - 1].u.str, 0);
+                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./libavutil/dict.h:128:65: note: passing argument to parameter 'value' here
+int av_dict_set(AVDictionary **pm, const char *key, const char *value, int flags);
+                                                                ^
+src/fftools/ffmpeg_opt.c:1230:55: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        av_dict_set(&o->g->format_opts, "video_size", o->frame_sizes[o->nb_frame_sizes - 1].u.str, 0);
+                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./libavutil/dict.h:128:65: note: passing argument to parameter 'value' here
+int av_dict_set(AVDictionary **pm, const char *key, const char *value, int flags);
+                                                                ^
+src/fftools/ffmpeg_opt.c:1233:57: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        av_dict_set(&o->g->format_opts, "pixel_format", o->frame_pix_fmts[o->nb_frame_pix_fmts - 1].u.str, 0);
+                                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./libavutil/dict.h:128:65: note: passing argument to parameter 'value' here
+int av_dict_set(AVDictionary **pm, const char *key, const char *value, int flags);
+                                                                ^
+src/fftools/ffmpeg_opt.c:1235:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_TYPE_OPT(codec_names, str,    video_codec_name, ic, "v");
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:146:20: note: expanded from macro 'MATCH_PER_TYPE_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1236:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_TYPE_OPT(codec_names, str,    audio_codec_name, ic, "a");
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:146:20: note: expanded from macro 'MATCH_PER_TYPE_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1237:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_TYPE_OPT(codec_names, str, subtitle_codec_name, ic, "s");
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:146:20: note: expanded from macro 'MATCH_PER_TYPE_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1238:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_TYPE_OPT(codec_names, str,     data_codec_name, ic, "d");
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:146:20: note: expanded from macro 'MATCH_PER_TYPE_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1433:37: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+                dump_attachment(st, o->dump_attachment[i].u.str);
+                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1116:55: note: passing argument to parameter 'filename' here
+static void dump_attachment(AVStream *st, const char *filename)
+                                                      ^
+src/fftools/ffmpeg_opt.c:1492:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(codec_names, str, codec_name, s, ost->st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1581:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(presets, str, preset, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1616:5: warning: assigning to 'const char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(time_bases, str, time_base, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1627:5: warning: assigning to 'const char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(enc_time_bases, str, time_base, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1651:5: warning: assigning to 'const char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(bitstream_filters, str, bsfs, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1660:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(codec_tags, str, codec_tag, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1675:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(disposition, str, ost->disposition, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1804:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(frame_rates, str, frame_rate, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1810:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(max_frame_rates, str, max_frame_rate, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1825:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(frame_aspect_ratios, str, frame_aspect_ratio, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1836:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(filter_scripts, str, ost->filters_script, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1837:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(filters,        str, ost->filters,        oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1848:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(frame_sizes, str, frame_size, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1854:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(frame_pix_fmts, str, frame_pix_fmt, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1866:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(intra_matrices, str, intra_matrix, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1874:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(chroma_intra_matrices, str, chroma_intra_matrix, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1884:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(inter_matrices, str, inter_matrix, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1893:9: warning: assigning to 'const char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(rc_overrides, str, p, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1939:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(passlogfiles, str, ost->logfile_prefix, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1978:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(forced_key_frames, str, ost->forced_keyframes, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:1988:9: warning: assigning to 'const char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(fps_mode, str, ost->fps_mode, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2044:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(filter_scripts, str, ost->filters_script, oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2045:5: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_STREAM_OPT(filters,        str, ost->filters,        oc, st);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2058:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(audio_ch_layouts, str, layout, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2079:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(sample_fmts, str, sample_fmt, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2088:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(apad, str, ost->apad, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2180:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_STREAM_OPT(frame_sizes, str, frame_size, oc, st);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:130:20: note: expanded from macro 'MATCH_PER_STREAM_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2476:21: warning: 4 enumeration values not handled in switch: 'AVMEDIA_TYPE_UNKNOWN', 'AVMEDIA_TYPE_DATA', 'AVMEDIA_TYPE_ATTACHMENT'... [-Wswitch]
+            switch (ofilter->type) {
+                    ^~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2560:9: warning: assigning to 'char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        MATCH_PER_TYPE_OPT(codec_names, str, subtitle_codec_name, oc, "s");
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:146:20: note: expanded from macro 'MATCH_PER_TYPE_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2791:21: warning: 5 enumeration values not handled in switch: 'AVMEDIA_TYPE_UNKNOWN', 'AVMEDIA_TYPE_DATA', 'AVMEDIA_TYPE_SUBTITLE'... [-Wswitch]
+            switch (ost->enc_ctx->codec_type) {
+                    ^~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2859:36: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        int in_file_index = strtol(o->metadata_map[i].u.str, &p, 0);
+                                   ^~~~~~~~~~~~~~~~~~~~~~~~
+/emsdk/upstream/emscripten/cache/sysroot/include/stdlib.h:32:36: note: passing argument to parameter here
+long strtol (const char *__restrict, char **__restrict, int);
+                                   ^
+src/fftools/ffmpeg_opt.c:2915:21: warning: initializing 'const char *' with an expression of type 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        const char *p = o->program[i].u.str;
+                    ^   ~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2944:11: warning: assigning to 'const char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        p = o->program[i].u.str;
+          ^ ~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:2986:22: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        val = strchr(o->metadata[i].u.str, '=');
+                     ^~~~~~~~~~~~~~~~~~~~
+/emsdk/upstream/emscripten/cache/sysroot/include/string.h:45:27: note: passing argument to parameter here
+char *strchr (const char *, int);
+                          ^
+src/fftools/ffmpeg_opt.c:2999:33: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+                    if (!strcmp(o->metadata[i].u.str, "rotate")) {
+                                ^~~~~~~~~~~~~~~~~~~~
+/emsdk/upstream/emscripten/cache/sysroot/include/string.h:39:25: note: passing argument to parameter here
+int strcmp (const char *, const char *);
+                        ^
+src/fftools/ffmpeg_opt.c:3007:64: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+                        av_dict_set(&oc->streams[j]->metadata, o->metadata[i].u.str, *val ? val : NULL, 0);
+                                                               ^~~~~~~~~~~~~~~~~~~~
+./libavutil/dict.h:128:48: note: passing argument to parameter 'key' here
+int av_dict_set(AVDictionary **pm, const char *key, const char *value, int flags);
+                                               ^
+src/fftools/ffmpeg_opt.c:3036:28: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+            av_dict_set(m, o->metadata[i].u.str, *val ? val : NULL, 0);
+                           ^~~~~~~~~~~~~~~~~~~~
+./libavutil/dict.h:128:48: note: passing argument to parameter 'key' here
+int av_dict_set(AVDictionary **pm, const char *key, const char *value, int flags);
+                                               ^
+src/fftools/ffmpeg_opt.c:3262:5: warning: assigning to 'const char *' from 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    MATCH_PER_TYPE_OPT(codec_names, str, codec_name, NULL, tmp_line);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:146:20: note: expanded from macro 'MATCH_PER_TYPE_OPT'
+            outvar = o->name[i].u.type;\
+                   ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffmpeg_opt.c:3604:26: warning: passing 'uint8_t[128]' (aka 'unsigned char[128]') to parameter of type 'char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        av_strerror(ret, error, sizeof(error));
+                         ^~~~~
+./libavutil/error.h:99:35: note: passing argument to parameter 'errbuf' here
+int av_strerror(int errnum, char *errbuf, size_t errbuf_size);
+                                  ^
+60 warnings generated.
+src/fftools/opt_common.c:950:22: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    for (i = 0; name = av_get_known_color_name(i, &rgb); i++)
+                ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/opt_common.c:950:22: note: place parentheses around the assignment to silence this warning
+    for (i = 0; name = av_get_known_color_name(i, &rgb); i++)
+                     ^
+                (                                      )
+src/fftools/opt_common.c:950:22: note: use '==' to turn this assignment into an equality comparison
+    for (i = 0; name = av_get_known_color_name(i, &rgb); i++)
+                     ^
+                     ==
+src/fftools/opt_common.c:1012:22: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    while (ch_layout = av_channel_layout_standard(&iter)) {
+           ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/opt_common.c:1012:22: note: place parentheses around the assignment to silence this warning
+    while (ch_layout = av_channel_layout_standard(&iter)) {
+                     ^
+           (                                            )
+src/fftools/opt_common.c:1012:22: note: use '==' to turn this assignment into an equality comparison
+    while (ch_layout = av_channel_layout_standard(&iter)) {
+                     ^
+                     ==
+2 warnings generated.
+src/fftools/ffprobe.c:639:28: warning: passing 'const char *' to parameter of type 'const unsigned char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    avio_write(wctx->avio, str, strlen(str));
+                           ^~~
+./libavformat/avio.h:428:54: note: passing argument to parameter 'buf' here
+void avio_write(AVIOContext *s, const unsigned char *buf, int size);
+                                                     ^
+src/fftools/ffprobe.c:724:24: warning: initializing 'const uint8_t *' (aka 'const unsigned char *') with an expression of type 'char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        const uint8_t *p = (*wctx)->string_validation_replacement;
+                       ^   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffprobe.c:725:42: warning: passing 'const uint8_t *' (aka 'const unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+        const uint8_t *endp = p + strlen(p);
+                                         ^
+/emsdk/upstream/emscripten/cache/sysroot/include/string.h:54:28: note: passing argument to parameter here
+size_t strlen (const char *);
+                           ^
+src/fftools/ffprobe.c:832:10: warning: assigning to 'const uint8_t *' (aka 'const unsigned char *') from 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    endp = src + strlen(src);
+         ^ ~~~~~~~~~~~~~~~~~
+src/fftools/ffprobe.c:838:28: warning: passing 'uint32_t *' (aka 'unsigned int *') to parameter of type 'int32_t *' (aka 'int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+        if (av_utf8_decode(&code, &p, endp, wctx->string_validation_utf8_flags) < 0) {
+                           ^~~~~
+./libavutil/avstring.h:417:29: note: passing argument to parameter 'codep' here
+int av_utf8_decode(int32_t *codep, const uint8_t **bufp, const uint8_t *buf_end,
+                            ^
+src/fftools/ffprobe.c:865:44: warning: passing 'const uint8_t *' (aka 'const unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+            av_bprint_append_data(&dstbuf, p0, p-p0);
+                                           ^~
+./libavutil/bprint.h:146:55: note: passing argument to parameter 'data' here
+void av_bprint_append_data(AVBPrint *buf, const char *data, unsigned size);
+                                                      ^
+src/fftools/ffprobe.c:994:29: warning: passing 'char *' to parameter of type 'uint8_t *' (aka 'unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+    av_hash_final_hex(hash, p, buf + sizeof(buf) - p);
+                            ^
+./libavutil/hash.h:232:60: note: passing argument to parameter 'dst' here
+void av_hash_final_hex(struct AVHashContext *ctx, uint8_t *dst, int size);
+                                                           ^
+src/fftools/ffprobe.c:1525:14: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    while (c = src[i++]) {
+           ~~^~~~~~~~~~
+src/fftools/ffprobe.c:1525:14: note: place parentheses around the assignment to silence this warning
+    while (c = src[i++]) {
+             ^
+           (           )
+src/fftools/ffprobe.c:1525:14: note: use '==' to turn this assignment into an equality comparison
+    while (c = src[i++]) {
+             ^
+             ==
+src/fftools/ffprobe.c:2107:25: warning: enumeration value 'AV_DOVI_NLQ_NONE' not handled in switch [-Wswitch]
+                switch (mapping->nlq_method_idc) {
+                        ^~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffprobe.c:2632:13: warning: 5 enumeration values not handled in switch: 'AVMEDIA_TYPE_UNKNOWN', 'AVMEDIA_TYPE_DATA', 'AVMEDIA_TYPE_SUBTITLE'... [-Wswitch]
+    switch (stream->codecpar->codec_type) {
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffprobe.c:2811:13: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+            else
+            ^
+src/fftools/ffprobe.c:2995:12: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    if (cd = avcodec_descriptor_get(par->codec_id)) {
+        ~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffprobe.c:2995:12: note: place parentheses around the assignment to silence this warning
+    if (cd = avcodec_descriptor_get(par->codec_id)) {
+           ^
+        (                                         )
+src/fftools/ffprobe.c:2995:12: note: use '==' to turn this assignment into an equality comparison
+    if (cd = avcodec_descriptor_get(par->codec_id)) {
+           ^
+           ==
+src/fftools/ffprobe.c:3027:13: warning: 4 enumeration values not handled in switch: 'AVMEDIA_TYPE_UNKNOWN', 'AVMEDIA_TYPE_DATA', 'AVMEDIA_TYPE_ATTACHMENT'... [-Wswitch]
+    switch (par->codec_type) {
+            ^~~~~~~~~~~~~~~
+src/fftools/ffprobe.c:3109:20: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+        while (opt = av_opt_next(dec_ctx->priv_data,opt)) {
+               ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffprobe.c:3109:20: note: place parentheses around the assignment to silence this warning
+        while (opt = av_opt_next(dec_ctx->priv_data,opt)) {
+                   ^
+               (                                        )
+src/fftools/ffprobe.c:3109:20: note: use '==' to turn this assignment into an equality comparison
+        while (opt = av_opt_next(dec_ctx->priv_data,opt)) {
+                   ^
+                   ==
+src/fftools/ffprobe.c:3113:38: warning: passing 'uint8_t *' (aka 'unsigned char *') to parameter of type 'const char *' converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+                print_str(opt->name, str);
+                                     ^~~
+src/fftools/ffprobe.c:1963:59: note: expanded from macro 'print_str'
+#define print_str(k, v)         writer_print_string(w, k, v, 0)
+                                                          ^
+src/fftools/ffprobe.c:883:68: note: passing argument to parameter 'val' here
+                                      const char *key, const char *val, int flags)
+                                                                   ^
+src/fftools/ffprobe.c:3606:20: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+    while (pixdesc = av_pix_fmt_desc_next(pixdesc)) {
+           ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/fftools/ffprobe.c:3606:20: note: place parentheses around the assignment to silence this warning
+    while (pixdesc = av_pix_fmt_desc_next(pixdesc)) {
+                   ^
+           (                                      )
+src/fftools/ffprobe.c:3606:20: note: use '==' to turn this assignment into an equality comparison
+    while (pixdesc = av_pix_fmt_desc_next(pixdesc)) {
+                   ^
+                   ==
+16 warnings generated.
+cache:INFO: generating system asset: symbol_lists/b8551774c28b048d4e286b5490b4f7fc6f809611.json... (this will be cached in "/emsdk/upstream/emscripten/cache/symbol_lists/b8551774c28b048d4e286b5490b4f7fc6f809611.json" for subsequent builds)
+cache:INFO:  - ok

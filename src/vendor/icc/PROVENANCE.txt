@@ -1,0 +1,29 @@
+WITHOUT. sRGB2014 ICC profile provenance
+========================================
+
+Purpose
+-------
+The unmodified profile is embedded as the local RGB output intent in PDFs
+prepared by the PDF/A best-effort tool. It is bundled with the site and never
+loaded from an external server at runtime.
+
+Source
+------
+Profile: sRGB2014.icc
+Copyright: International Color Consortium, 2015
+Upstream project: https://github.com/qt/qtbase
+Pinned upstream tag: 6.8.3
+Git blob: 49afbfef10f22a1832590b68369d2f248ea553b9
+Source path: src/3rdparty/icc/sRGB2014.icc
+Original profile source: http://www.color.org/srgbprofiles.xalter
+
+Vendored SHA-256
+----------------
+sRGB2014.icc: 384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a
+
+Licence
+-------
+The complete International Color Consortium licence is distributed at:
+licenses/LICENSE-sRGB2014.txt
+
+The profile is vendored byte-for-byte and has not been altered.

@@ -1,0 +1,12 @@
+.git
+.gitignore
+node_modules
+dist
+ios
+docs
+reference
+copyleft
+.env
+.env.*
+!.env.example
+*.log

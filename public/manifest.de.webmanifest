@@ -1,0 +1,17 @@
+{
+  "name": "WITHOUT. – Werkzeuge auf deinem Gerät",
+  "short_name": "WITHOUT.",
+  "description": "Bilder, PDFs, Tabellen und Alltagsdateien lokal im Browser bearbeiten.",
+  "id": "/de/",
+  "lang": "de",
+  "start_url": "/de/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#F7F6F2",
+  "icons": [
+    { "src": "/pwa-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pwa-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/pwa-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

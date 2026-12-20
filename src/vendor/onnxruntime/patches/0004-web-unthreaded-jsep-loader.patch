@@ -1,0 +1,59 @@
+From e0b66cad282043d4377cea5269083f17771b6dfc Mon Sep 17 00:00:00 2001
+From: WITHOUT. build process
+Subject: [PATCH] Permit and sanitize the unthreaded JSEP loader
+
+The v1.21.0 post-build step assumes every JSEP output is threaded and must
+contain exactly one Worker loader. An unthreaded JSEP build contains no such
+loader, so that assertion prevents an otherwise valid runtime from being
+produced. Emscripten 4.0.3 also emits an otherwise-unused fallback which
+constructs a SharedArrayBuffer when the global constructor is unavailable.
+
+For the threads-disabled output only, require that exact fallback, remove it,
+and skip the Worker URL rewrite. The build fails if the generated shape is not
+the one reviewed here. Threaded JSEP outputs retain the upstream rewrite.
+
+This build-only patch is released under ONNX Runtime's MIT licence.
+
+---
+ cmake/onnxruntime_webassembly.cmake | 25 +++++++++++++++++--------
+ 1 file changed, 17 insertions(+), 8 deletions(-)
+
+diff --git a/cmake/onnxruntime_webassembly.cmake b/cmake/onnxruntime_webassembly.cmake
+index 8106e46..df06043 100644
+--- a/cmake/onnxruntime_webassembly.cmake
++++ b/cmake/onnxruntime_webassembly.cmake
+@@ -507,18 +507,27 @@ jsepDownload:_pp_")
+ 
+     const regex = 'new Worker\\\\(new URL\\\\(\".+?\", ?import\\\\.meta\\\\.url\\\\),';
+     const matches = [...contents.matchAll(new RegExp(regex, 'g'))];
+-    if (matches.length !== 1) {
++    const sharedArrayBufferFallback = 'var SharedArrayBuffer=globalThis.SharedArrayBuffer??(new WebAssembly.Memory({initial:0,maximum:0,shared:!0})).buffer.constructor,';
++    if (matches.length === 0) {
++      // Emscripten 4 emits this otherwise-unused fallback even when this
++      // target has WebAssembly threads disabled. Removing it avoids creating
++      // a shared memory merely while loading the single-thread runtime.
++      if (!contents.includes(sharedArrayBufferFallback)) {
++        throw new Error('Expected the single-thread SharedArrayBuffer fallback.');
++      }
++      contents = contents.replace(sharedArrayBufferFallback, '');
++    } else if (matches.length !== 1) {
+       throw new Error(
+         `Unexpected number of matches for \"${regex}\" in \"${filepath}\": ${matches.length}.`,
+       );
++    } else {
++      // Replace the only occurrence.
++      contents = contents.replace(
++        new RegExp(regex),
++        `new Worker(new URL(import.meta.url),`,
++      );
+     }
+ 
+-    // Replace the only occurrence.
+-    contents = contents.replace(
+-      new RegExp(regex),
+-      `new Worker(new URL(import.meta.url),`,
+-    );
+-
+     fs.writeFileSync(mjsFilePath, contents);
+   "
+   )

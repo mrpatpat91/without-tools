@@ -1,0 +1,24 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4c43e65b..4c1643ca 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -43,5 +43,0 @@ if (EMSCRIPTEN)
+-    # TODO: without these, we get the following error:
+-    #       wasm-ld: error: --shared-memory is disallowed by whisper.cpp.o because it was not compiled with 'atomics' or 'bulk-memory' features.
+-    set(CMAKE_C_FLAGS   "${CMAKE_C_FLAGS}   -pthread")
+-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
+-
+diff --git a/ggml/src/CMakeLists.txt b/ggml/src/CMakeLists.txt
+index 82e9480c..2df3c135 100644
+--- a/ggml/src/CMakeLists.txt
++++ b/ggml/src/CMakeLists.txt
+@@ -496,2 +496,0 @@ foreach (target ggml-base ggml)
+-target_link_libraries(ggml-base PRIVATE Threads::Threads)
+-
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 4e7c5b24..9de1ac50 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -150 +150 @@ if (PARAKEET_EXTRA_FLAGS)
+-target_link_libraries(whisper PUBLIC ggml Threads::Threads)
++target_link_libraries(whisper PUBLIC ggml)

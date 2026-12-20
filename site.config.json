@@ -1,0 +1,16 @@
+{
+  "donationUrl": "https://www.paypal.com/paypalme/patrickglocker",
+  "sponsorBookingUrl": "",
+  "b2bInquiryUrl": "",
+  "legal": {
+    "name": "Patrick Glocker",
+    "street": "[[STREET]]",
+    "zip_city": "[[ZIP_CITY]]",
+    "email": "hello@without.tools",
+    "phone": ""
+  },
+  "license": {
+    "de": "Open Source unter AGPL-3.0. Proprietäre / White-Label-Nutzung: kommerzielle Lizenz — siehe Preise.",
+    "en": "Open source under AGPL-3.0. Proprietary / white-label use: commercial license — see pricing."
+  }
+}

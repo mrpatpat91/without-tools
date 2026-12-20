@@ -1,0 +1,119 @@
+WITHOUT. local whisper.cpp runtime and one multilingual Tiny Q5_1 model
+
+Runtime source: ggml-org/whisper.cpp v1.9.2
+Source commit: 306c88f4d1286aec1bf96e544632897886af5501
+Compiler: Emscripten 6.0.6, official emscripten/emsdk image
+Compiler image digest: sha256:be96eff5810e42c632f3f8b795388a6b596e4fb21ec28b9e1fb1bc49bb3b1eef
+voice-worker.js SHA-256: 21ce17488766f7c1708b3f6d363e2476defc229a395e8321aae1678063fe96f1
+whisper.js SHA-256: 38188f21f9e2a753feab252d3027e27c2050e51ad6cb09a282429ab6103bbc14
+whisper.wasm SHA-256: 64fd3131e04ec1536e500a68e5549832e58db4534c7e180d4da94605bf9d3736
+
+Model source: ggerganov/whisper.cpp on Hugging Face
+Pinned model revision: 5359861c739e955e79d9a303bcbc70fb988958b1
+ggml-tiny-q5_1.bin: 32152673 bytes; SHA-256
+818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7
+
+The shipped file is exactly the multilingual Tiny Q5_1 artifact selected by
+whisper.cpp v1.9.2's models/download-ggml-model.sh. Its upstream conversion
+lineage is: OpenAI's original MIT Whisper checkpoint and model assets ->
+whisper.cpp's convert-pt-to-ggml.py -> the frozen ggerganov/whisper.cpp model
+repository revision above -> Q5_1 artifact. This repository verifies the
+frozen artifact's revision, byte length and SHA-256. It has NOT independently
+regenerated that historical conversion or established bit-for-bit conversion
+reproducibility.
+
+The runtime is a single-thread WebAssembly SIMD module with non-shared memory:
+128 MiB initial memory and a declared 1 GiB maximum. The 1 GiB value is a
+WebAssembly safety ceiling, not an advertised product-memory requirement. The
+page retains one five-minute 16 kHz mono Float32 PCM buffer (19,200,000 bytes)
+and transfers that original allocation—not a slice—to the dedicated worker.
+The worker temporarily copies it into the WASM heap, fetches the 32,152,673-byte
+Tiny model, constructs a temporary Blob/WORKERFS mount, and releases the model
+context/mount before termination. It also fetches and compiles a 1,224,654-byte
+WASM binary. These browser/runtime copies mean no fixed peak-memory figure is
+claimed; the declared 1 GiB maximum is not a product-memory promise.
+
+No pthreads, SharedArrayBuffer, Atomics, Embind, eval, Function constructor or
+dynamic import is used by the worker/glue. Before either runtime or model is
+used, the worker fetches only its exact same-origin pathname and query with
+redirects forbidden. A declared Content-Length must exactly match; otherwise a
+fixed-size response buffer accepts only the exact declared total, copying each
+received chunk in at-most-1-MiB internal blocks, rejects short/extra bytes and
+is SHA-256-verified before use. The verified WASM bytes go through Emscripten's
+instantiateWasm hook. The runtime JSON C-string read is
+capped at 768 KiB before parsing; it then rejects a response above 3,000
+segments or 100,000 text characters and accepts only an empty or concrete
+detected code from the complete 100-code `g_lang` table in the pinned
+whisper.cpp v1.9.2 source (never `auto` or a free-form code) before any result
+reaches the page. The 16 product-selected request languages remain a separate,
+smaller whitelist. These are JavaScript-side response validations, not a claim
+that the pinned historical C++ binary enforces those envelopes.
+
+Frozen detected-language source: `src/whisper.cpp`, `g_lang`, lines 280–381 at
+commit 306c88f4d1286aec1bf96e544632897886af5501
+(https://github.com/ggml-org/whisper.cpp/blob/306c88f4d1286aec1bf96e544632897886af5501/src/whisper.cpp#L280-L381).
+
+Compressed browser-decoded input is capped at 32 MiB and preflighted through a
+local Blob media-element metadata read (15-second watchdog) before Web Audio
+decoding (90-second watchdog); decoded duration and channel count are checked
+again. Browser decodeAudioData still belongs to the browser and can allocate
+while decoding a hostile compressed container, so this path is bounded by the
+lower byte/duration envelope but is not a hard decoder-memory sandbox.
+
+PCM 16-bit and Float32 mono/stereo RIFF/WAV is parsed and resampled
+incrementally. Its raw file envelope is 1 GiB, matching the native catalog cap,
+but valid accepted audio is independently limited to five minutes, 8–192 kHz,
+at most two channels and a 19,200,000-byte retained mono 16 kHz PCM result. At
+the largest accepted source format, five minutes of 192 kHz stereo Float32 data
+is 460,800,000 bytes (about 439.5 MiB); it is consumed in stream chunks rather
+than retained whole. No remote model, backend, upload, WebView or telemetry is
+involved.
+
+Browser evidence currently covers Chromium under a strict self-only CSP. Its
+performance.memory number is JavaScript heap only, not a WASM/worker/native
+peak. Safari/iOS codec/runtime behavior and hostile browser-decoder allocation
+are not independently proven and must not be described as verified support.
+
+The immutable local-speech versioned path is excluded from service-worker
+install precache. The service worker can cache a response only after the worker
+has requested it for an explicit transcription action; it preserves this one
+current versioned namespace while activation removes stale local-speech paths.
+The pre-replacement runtime namespace remains retired and is evicted. The browser
+smoke's offline result is intentionally described only as response-cache
+evidence, not a general Service Worker offline-support claim.
+
+The Emscripten 6.0.6 tag resolves to commit
+ce75e06884093bcefb86a6b8fd56a5d62a4cc245. The linked/runtime license witness
+is conservative: the WASM contains the source path
+system/lib/libcxxabi/src/private_typeinfo.cpp and the adapter uses the C++
+standard library; no artifact-level link map proves compiler-rt absent, so all
+three LLVM components are included. The Emscripten umbrella license explicitly
+references musl COPYRIGHT. Exact upstream 6.0.6 texts copied here are:
+
+- licenses/LICENSE-LLVM-libcxx-Apache-2.0-with-LLVM-exception.txt —
+  system/lib/libcxx/LICENSE.TXT — SHA-256
+  539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b
+- licenses/CREDITS-LLVM-libcxx.txt — system/lib/libcxx/CREDITS.TXT — SHA-256
+  054e099bf5954c8821b880f5751d2fbf221bf43cf7c57ac1c2c5ff6263d6d9c3
+- licenses/LICENSE-LLVM-libcxxabi-Apache-2.0-with-LLVM-exception.txt —
+  system/lib/libcxxabi/LICENSE.TXT — SHA-256
+  e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c
+- licenses/CREDITS-LLVM-libcxxabi.txt — system/lib/libcxxabi/CREDITS.TXT —
+  SHA-256 a259fff28a51623f14917dd68f97f3af7804984087ddc1bfd8196d08ebb75b83
+- licenses/LICENSE-LLVM-compiler-rt-Apache-2.0-with-LLVM-exception.txt —
+  system/lib/compiler-rt/LICENSE.TXT — SHA-256
+  1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d
+- licenses/CREDITS-LLVM-compiler-rt.txt — system/lib/compiler-rt/CREDITS.TXT
+  — SHA-256 a9901f47a089da41e4690682d00ce4cedaa2baf41fedbe79beee366d43ac2461
+- licenses/COPYRIGHT-Emscripten-musl.txt — system/lib/libc/musl/COPYRIGHT —
+  SHA-256 b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b
+
+All seven source paths are under
+https://raw.githubusercontent.com/emscripten-core/emscripten/6.0.6/ and their
+checked hashes are mapped to the frozen toolchain and build recipe in
+build/BUILD.md. They are permissive notices, not a copyleft source-publication obligation.
+
+Licenses: whisper.cpp/ggml MIT; OpenAI Whisper code and weights MIT;
+Emscripten MIT or University of Illinois/NCSA; LLVM libc++/libc++abi/compiler-rt
+Apache-2.0 with LLVM exception; Emscripten musl MIT. Full license/credit texts
+are in licenses/.

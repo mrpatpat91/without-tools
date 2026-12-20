@@ -1,0 +1,49 @@
+From e0b66cad282043d4377cea5269083f17771b6dfc Mon Sep 17 00:00:00 2001
+From: WITHOUT. build process
+Subject: [PATCH] Use the pinned Eigen source checkout for the WASM build
+
+The ONNX Runtime v1.21.0 dependency manifest pins Eigen revision
+1d8b82b0740839c0de7f1242a3585e3390ff5f33 and the byte hash of a GitLab
+archive. GitLab now regenerates that archive with different byte content,
+so CMake rejects it before compiling. This build-only patch retains the
+same pinned Eigen Git revision, supplied as a read-only source checkout,
+instead of weakening or replacing the hash check.
+
+The patch does not alter ONNX Runtime or Eigen source code. It is released
+under ONNX Runtime's MIT licence.
+
+---
+ cmake/external/eigen.cmake | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/cmake/external/eigen.cmake b/cmake/external/eigen.cmake
+index 839221d..f3d7b11 100644
+--- a/cmake/external/eigen.cmake
++++ b/cmake/external/eigen.cmake
+@@ -3,10 +3,19 @@ set(EIGEN_BUILD_BLAS OFF CACHE BOOL "" FORCE)
+ set(EIGEN_BUILD_LAPACK OFF CACHE BOOL "" FORCE)
+ set(EIGEN_BUILD_PKGCONFIG OFF CACHE BOOL "" FORCE)
+ 
+-onnxruntime_fetchcontent_declare(
+-    eigen
+-    URL ${DEP_URL_eigen}
+-    URL_HASH SHA1=${DEP_SHA1_eigen}
+-    EXCLUDE_FROM_ALL
+-)
++if(onnxruntime_USE_PREINSTALLED_EIGEN)
++  if(NOT EXISTS "${eigen_SOURCE_PATH}/Eigen/Core")
++    message(FATAL_ERROR "eigen_SOURCE_PATH must contain the pinned Eigen source checkout")
++  endif()
++  add_library(eigen INTERFACE)
++  target_include_directories(eigen INTERFACE "${eigen_SOURCE_PATH}")
++  add_library(Eigen3::Eigen ALIAS eigen)
++else()
++  onnxruntime_fetchcontent_declare(
++      eigen
++      URL ${DEP_URL_eigen}
++      URL_HASH SHA1=${DEP_SHA1_eigen}
++      EXCLUDE_FROM_ALL
++  )
++  onnxruntime_fetchcontent_makeavailable(eigen)
++endif()
+-onnxruntime_fetchcontent_makeavailable(eigen)

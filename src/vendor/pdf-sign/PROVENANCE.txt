@@ -1,0 +1,37 @@
+Roboto Regular for PDF date/location overlays
+==============================================
+
+Component: Roboto Regular (hinted TrueType font)
+Copyright: Copyright 2015 Google Inc. All Rights Reserved.
+License: Apache License 2.0
+Upstream repository: https://github.com/googlefonts/roboto-2
+Pinned upstream commit: 38062f4b4a0be4346d07a928408da21602545e9e
+Commit URL: https://github.com/googlefonts/roboto-2/commit/38062f4b4a0be4346d07a928408da21602545e9e
+Upstream path: src/hinted/Roboto-Regular.ttf
+Raw source URL: https://raw.githubusercontent.com/googlefonts/roboto-2/38062f4b4a0be4346d07a928408da21602545e9e/src/hinted/Roboto-Regular.ttf
+Upstream Git blob: ddee473e02035bfce6244746d5d2a281616f7ff8
+Local path: src/vendor/pdf-sign/Roboto-Regular.ttf
+Bytes: 515100
+SHA-256: 56a45233d29f11b4dfb86d248e921939d115778f87325e7ae8cc108383d6664d
+
+License source path: LICENSE
+License raw URL: https://raw.githubusercontent.com/googlefonts/roboto-2/38062f4b4a0be4346d07a928408da21602545e9e/LICENSE
+License upstream Git blob: 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+Local license path: src/vendor/pdf-sign/LICENSE-Roboto-Apache-2.0.txt
+License bytes: 11357
+License SHA-256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+
+The official repository was archived on 1 April 2025. Its repository metadata
+and exact pinned LICENSE declare Apache-2.0. The recursive tree at the pinned
+commit contains no separate NOTICE file for Roboto.
+
+Runtime use
+-----------
+
+Vite's explicit `?inline` import embeds these exact bytes into the lazy PDF
+signing module and its dedicated worker. The font is not published as a
+standalone URL and no font request is made at runtime. The worker registers
+the already-installed MIT-licensed @pdf-lib/fontkit package and asks pdf-lib
+to subset the local font into a signed PDF only when an enabled, non-blank
+date or location is exported. UI and worker share the same font-derived
+metrics and reject characters for which this exact font has no glyph.

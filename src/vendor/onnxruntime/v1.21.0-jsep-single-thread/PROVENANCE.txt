@@ -1,0 +1,50 @@
+Asset: ONNX Runtime Web JSEP single-thread runtime
+Files:
+  - ort-wasm-simd.jsep.mjs
+  - ort-wasm-simd.jsep.wasm
+Upstream project: ONNX Runtime
+Upstream version: v1.21.0
+Source repository: https://github.com/microsoft/onnxruntime
+Source commit: e0b66cad282043d4377cea5269083f17771b6dfc
+
+Build environment:
+  - emsdk 4.0.3 source commit 127ce42cd5f0aabe2d9b5d636041ccef7c66d165
+  - Emscripten 4.0.3 source commit a9651ff57165f5710bb09a5fe52590fd6ddb72df
+  - bundled LLVM/Clang 21.0.0 toolchain
+  - CMake 4.3.2
+  - Eigen source commit 1d8b82b0740839c0de7f1242a3585e3390ff5f33
+  - macOS arm64 host, wasm32-unknown-emscripten target
+
+Applied source patches, in order:
+  - ../patches/0001-web-unthreaded-fp16-fallback.patch
+    SHA-256: f4b5bf4fa9892412c97e07ec7b8c675bb3817e23a7d4218145e64b5a3e5e9f27
+  - ../patches/0004-web-unthreaded-jsep-loader.patch
+    SHA-256: 08f686bb9a5fca3f6e91009f84dcb51fa565ff6fc094812980112095126444fd
+
+Reproducible build command (after applying the two patches above and checking
+out the listed Eigen commit):
+  ./build.sh --config Release --skip_submodule_sync --build_wasm --skip_tests \
+    --disable_wasm_exception_catching --disable_rtti --enable_wasm_simd --use_jsep \
+    --cmake_extra_defines "FETCHCONTENT_SOURCE_DIR_EIGEN=/absolute/path/to/eigen" \
+    --target onnxruntime_webassembly --build_dir /absolute/path/to/build-single-thread-jsep \
+    --parallel 2
+
+Verified CMake configuration:
+  onnxruntime_ENABLE_WEBASSEMBLY_THREADS=OFF
+  onnxruntime_USE_JSEP=ON
+  onnxruntime_ENABLE_WEBASSEMBLY_SIMD=ON
+  onnxruntime_ENABLE_WEBASSEMBLY_EXCEPTION_CATCHING=OFF
+  application execution provider=wasm (CPU); no WebGPU provider is selected
+
+Output SHA-256:
+  - ort-wasm-simd.jsep.mjs: b68e0a8aafdca90dbee0fbfecffb75a1386298c4386455577f22a6dfd34cb925
+  - ort-wasm-simd.jsep.wasm: f553e418d78fde12ca581ef5b5254890beb293f71991af50125987e62246f06a
+
+The post-build patch accepts only the reviewed unthreaded output shape,
+removes its unused SharedArrayBuffer fallback, and otherwise fails the build.
+The resulting loader contains no SharedArrayBuffer, Atomics, pthread,
+threaded, Worker, or dynamic Function constructor marker. The WebAssembly
+binary is valid and has no shared-memory declaration.
+
+Licence: MIT; see LICENSE.txt. Upstream dependency notices are preserved in
+THIRD_PARTY_NOTICES.txt.

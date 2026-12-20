@@ -1,0 +1,19 @@
+voice-bilingual.wav is a deterministic browser-smoke fixture, not a product
+asset. It contains this short bilingual phrase:
+
+Hallo Welt. This is a local bilingual test.
+
+It was generated on macOS using the built-in German `Anna` system voice at 150
+words per minute, then converted with the operating-system `afconvert` utility
+to mono 16 kHz PCM WAV and AAC-LC M4A. Neither FFmpeg nor a bundled codec or
+remote service was used. It deliberately exercises the supported streaming WAV
+and browser-decoded compressed paths plus multilingual Tiny auto-language
+detection. This is an internally generated test fixture, not a third-party
+recording or product asset; it is excluded from `public/` and every production
+`dist/` build.
+
+Frozen fixture SHA-256:
+02ead5f373b969721ebda8099b44b0c674e870fbe85fbe77f4b156d7bde3efac
+
+Frozen AAC-LC M4A SHA-256:
+4350ce68c95cc7a1de21dcbfd468c8be36529b458f702c0ed06674adf34146b4
