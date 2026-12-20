@@ -15,7 +15,7 @@ type PdfFormWorkerRequest =
 type PdfFormWorkerResponse =
   | { id: number; ok: true; operation: 'load'; fields: PdfFormFieldDescriptor[]; skipped: number }
   | { id: number; ok: true; operation: 'save'; bytes: ArrayBuffer }
-  | { id: number; ok: false; code: 'invalid-input' | 'parse-failed' | 'resource-limit' | 'save-failed' }
+  | { id: number; ok: false; code: 'invalid-input' | 'parse-failed' | 'resource-limit' | 'save-failed' | 'encrypted' | 'unsupported-chars' }
 
 export class PdfFormWorkerError extends Error {
   readonly code: string

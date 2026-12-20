@@ -41,9 +41,9 @@ export function pdfTextItemsToRows(items: readonly unknown[]): string[][] {
     .filter((row) => row.some(Boolean))
 }
 
-export function pdfXlsxFilename(filename: string): string {
+export function pdfXlsxFilename(filename: string, english = false): string {
   const base = filename.replace(/\.[^.]+$/, '').trim() || 'document'
-  return `${base}-tabellen.xlsx`
+  return `${base}-${english ? 'tables' : 'tabellen'}.xlsx`
 }
 
 export function pdfPageSheetName(pageNumber: number, english: boolean): string {
@@ -55,11 +55,19 @@ function toPositionedText(value: unknown): PositionedPdfText | null {
   const item = value as PdfTextLike
   if (typeof item.str !== 'string' || !item.str.trim()) return null
   if (!Array.isArray(item.transform) || item.transform.length < 6) return null
-  const x = Number(item.transform[4])
-  const y = Number(item.transform[5])
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return null
-  const transformHeight = Math.hypot(Number(item.transform[2]) || 0, Number(item.transform[3]) || 0)
-  const height = finitePositive(item.height) ?? (transformHeight > 0 ? transformHeight : 10)
+  const a = Number(item.transform[0]) || 0
+  const b = Number(item.transform[1]) || 0
+  const c = Number(item.transform[2]) || 0
+  const d = Number(item.transform[3]) || 0
+  const tx = Number(item.transform[4])
+  const ty = Number(item.transform[5])
+  if (!Number.isFinite(tx) || !Number.isFinite(ty)) return null
+  const xScale = Math.hypot(a, b)
+  const yScale = Math.hypot(c, d)
+  // Project (tx, ty) onto the glyph's reading basis so 90°/180°/270° rotated PDF tables stay upright.
+  const x = xScale > 0 ? (tx * a + ty * b) / xScale : tx
+  const y = yScale > 0 ? (tx * c + ty * d) / yScale : ty
+  const height = finitePositive(item.height) ?? (yScale > 0 ? yScale : 10)
   const width = finitePositive(item.width) ?? Math.max(height * 0.45, item.str.trim().length * height * 0.4)
   return { text: item.str.trim(), x, y, width, height }
 }

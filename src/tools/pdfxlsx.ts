@@ -295,7 +295,7 @@ export function mount({ root, locale }: ToolContext): () => void {
       const xlsx = await import('xlsx')
       if (disposed || token !== operation) return
       const blob = createWorkbookBlob(xlsx, pages, english, names)
-      renderResults(result, [{ blob, name: pdfXlsxFilename(source.name), description: `XLSX · ${fmtKB(blob.size)} · ${pages.length} ${english ? 'worksheets' : 'Tabellenblätter'}` }])
+      renderResults(result, [{ blob, name: pdfXlsxFilename(source.name, english), description: `XLSX · ${fmtKB(blob.size)} · ${pages.length} ${english ? 'worksheets' : 'Tabellenblätter'}` }])
       setStatus(status, copy.ready)
     } catch (error) {
       if (disposed || token !== operation) return

@@ -61,7 +61,7 @@ export function normaliseInvoiceQuantity(value: number): number {
 
 export function invoiceLineTotalCents(quantity: number, unitPriceCents: number): number {
   const safeQuantity = normaliseInvoiceQuantity(quantity)
-  const safeUnitPrice = Number.isSafeInteger(unitPriceCents) && unitPriceCents >= 0 ? unitPriceCents : 0
+  const safeUnitPrice = Number.isSafeInteger(unitPriceCents) ? unitPriceCents : 0
   const total = Math.round(safeQuantity * safeUnitPrice)
   return Number.isSafeInteger(total) ? total : 0
 }
@@ -112,7 +112,7 @@ export function calculateInvoiceTotals(lines: readonly InvoiceLineAmount[], vatR
 }
 
 export function formatCurrencyCents(cents: number, locale: Locale, currency: InvoiceCurrency = 'EUR'): string {
-  const safeCents = Number.isSafeInteger(cents) && cents >= 0 ? cents : 0
+  const safeCents = Number.isSafeInteger(cents) ? cents : 0
   const safeCurrency = INVOICE_CURRENCIES.includes(currency) ? currency : 'EUR'
   return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'de-DE', {
     style: 'currency',

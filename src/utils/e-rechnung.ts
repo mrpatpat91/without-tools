@@ -668,14 +668,31 @@ function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): 
   const words = text.split(/\s+/).filter(Boolean)
   if (words.length === 0) return ['']
   const lines: string[] = []
-  let current = words[0]!
-  for (let i = 1; i < words.length; i += 1) {
-    const candidate = `${current} ${words[i]}`
+  const splitLongToken = (token: string): string[] => {
+    if (font.widthOfTextAtSize(token, size) <= maxWidth) return [token]
+    const parts: string[] = []
+    let chunk = ''
+    for (const ch of token) {
+      const next = chunk + ch
+      if (chunk && font.widthOfTextAtSize(next, size) > maxWidth) {
+        parts.push(chunk)
+        chunk = ch
+      } else {
+        chunk = next
+      }
+    }
+    if (chunk) parts.push(chunk)
+    return parts
+  }
+  const tokens = words.flatMap(splitLongToken)
+  let current = tokens[0]!
+  for (let i = 1; i < tokens.length; i += 1) {
+    const candidate = `${current} ${tokens[i]}`
     if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
       current = candidate
     } else {
       lines.push(current)
-      current = words[i]!
+      current = tokens[i]!
     }
   }
   lines.push(current)

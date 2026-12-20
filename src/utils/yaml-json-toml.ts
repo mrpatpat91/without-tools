@@ -321,6 +321,25 @@ export function parseYaml(input: string): unknown {
     return arr
   }
 
+  const anchors = new Map<string, unknown>()
+
+  function cloneYamlValue(value: unknown): unknown {
+    if (Array.isArray(value)) return value.map(cloneYamlValue)
+    if (value && typeof value === 'object') {
+      const copy: Record<string, unknown> = {}
+      for (const [k, v] of Object.entries(value as Record<string, unknown>)) copy[k] = cloneYamlValue(v)
+      return copy
+    }
+    return value
+  }
+
+  function resolveYamlAlias(raw: string): { found: boolean; value: unknown } {
+    const m = /^\*([A-Za-z0-9_-]+)$/.exec(raw.trim())
+    if (!m) return { found: false, value: undefined }
+    if (!anchors.has(m[1])) return { found: false, value: undefined }
+    return { found: true, value: cloneYamlValue(anchors.get(m[1])) }
+  }
+
   function parseMapping(mapIndent: number): Record<string, unknown> {
     const obj: Record<string, unknown> = {}
     while (pos < lines.length) {
@@ -334,21 +353,39 @@ export function parseYaml(input: string): unknown {
         throw new ParseError('Expected key: value pair in YAML mapping', line.lineNo)
       }
       const key = parseYamlKey(line.content.slice(0, colonIdx))
-      const valStr = line.content.slice(colonIdx + 1).trim()
+      let valStr = line.content.slice(colonIdx + 1).trim()
+      let anchorName: string | null = null
+      const anchorMatch = /^&([A-Za-z0-9_-]+)(?:\s+(.*))?$/.exec(valStr)
+      if (anchorMatch) {
+        anchorName = anchorMatch[1]
+        valStr = (anchorMatch[2] ?? '').trim()
+      }
       pos++
 
+      let parsedVal: unknown
       if (!valStr) {
         if (pos < lines.length && lines[pos].indent > mapIndent) {
-          obj[key] = parseNode(lines[pos].indent)
+          parsedVal = parseNode(lines[pos].indent)
         } else if (pos < lines.length && lines[pos].indent === mapIndent && (lines[pos].content === '-' || lines[pos].content.startsWith('- '))) {
-          obj[key] = parseSequence(mapIndent)
+          parsedVal = parseSequence(mapIndent)
         } else {
-          obj[key] = null
+          parsedVal = null
         }
       } else if (valStr === '|' || valStr === '|-' || valStr === '|+' || valStr === '>' || valStr === '>-' || valStr === '>+') {
-        obj[key] = parseBlockScalar(mapIndent, valStr[0] as '|' | '>', (valStr[1] ?? '') as '' | '-' | '+')
+        parsedVal = parseBlockScalar(mapIndent, valStr[0] as '|' | '>', (valStr[1] ?? '') as '' | '-' | '+')
       } else {
-        obj[key] = parseYamlScalar(valStr, line.lineNo)
+        const alias = resolveYamlAlias(valStr)
+        parsedVal = alias.found ? alias.value : parseYamlScalar(valStr, line.lineNo)
+      }
+
+      if (anchorName) anchors.set(anchorName, parsedVal)
+
+      if (key === '<<' && parsedVal && typeof parsedVal === 'object' && !Array.isArray(parsedVal)) {
+        for (const [mk, mv] of Object.entries(parsedVal as Record<string, unknown>)) {
+          if (!Object.prototype.hasOwnProperty.call(obj, mk)) obj[mk] = mv
+        }
+      } else {
+        obj[key] = parsedVal
       }
     }
     return obj
@@ -551,13 +588,43 @@ export function parseToml(input: string): Record<string, unknown> {
       continue
     }
 
-    // Key = Value (handle multiline arrays)
+    // Key = Value (handle multiline strings and multiline arrays)
     const eqIdx = line.indexOf('=')
     if (eqIdx === -1) {
       throw new ParseError(`Expected '=' in TOML assignment`, lineNo)
     }
     const keyPath = parseTomlKeyPath(line.slice(0, eqIdx), lineNo)
     let valPart = line.slice(eqIdx + 1).trim()
+
+    if (valPart.startsWith('"""') || valPart.startsWith("'''")) {
+      const delim = valPart.slice(0, 3)
+      const afterOpen = valPart.slice(3)
+      const closeInFirst = afterOpen.indexOf(delim)
+      let body: string
+      if (closeInFirst !== -1) {
+        body = afterOpen.slice(0, closeInFirst)
+      } else {
+        const chunks: string[] = [afterOpen]
+        let closed = false
+        while (i + 1 < rawLines.length) {
+          i++
+          const nextRaw = rawLines[i]
+          const closeIdx = nextRaw.indexOf(delim)
+          if (closeIdx !== -1) {
+            chunks.push(nextRaw.slice(0, closeIdx))
+            closed = true
+            break
+          }
+          chunks.push(nextRaw)
+        }
+        if (!closed) throw new ParseError('Unterminated TOML multiline string', lineNo)
+        body = chunks.join('\n')
+      }
+      if (body.startsWith('\n')) body = body.slice(1)
+      const finalVal = delim === '"""' ? unescapeDoubleQuoted(body) : body
+      assignPath(currentTable, keyPath, finalVal)
+      continue
+    }
 
     if (valPart.startsWith('[') && !valPart.endsWith(']')) {
       while (i + 1 < rawLines.length && !valPart.endsWith(']')) {

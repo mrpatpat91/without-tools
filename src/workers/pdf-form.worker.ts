@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-import { PDFCheckBox, PDFDocument, PDFDropdown, PDFOptionList, PDFRadioGroup, PDFTextField } from 'pdf-lib'
+import { PDFCheckBox, PDFDocument, PDFDropdown, PDFOptionList, PDFRadioGroup, PDFTextField, StandardFonts } from 'pdf-lib'
 import type {
   PdfFormFieldDescriptor,
   PdfFormFieldValue,
@@ -28,7 +28,11 @@ scope.addEventListener('message', ({ data }: MessageEvent<PdfFormWorkerRequest>)
       scope.postMessage({
         id: validId(data),
         ok: false,
-        code: error instanceof ResourceLimitError ? 'resource-limit' : 'parse-failed',
+        code: error instanceof ResourceLimitError
+          ? 'resource-limit'
+          : (error instanceof EncryptedPdfError || (error instanceof Error && /encrypted/i.test(error.message)))
+            ? 'encrypted'
+            : 'parse-failed',
       } satisfies PdfFormWorkerResponse)
     },
   )
@@ -44,6 +48,7 @@ async function handle(request: PdfFormWorkerRequest): Promise<PdfFormWorkerRespo
       || request.bytes.byteLength > MAX_PDF_INPUT_BYTES
     ) return { id, ok: false, code: request.bytes instanceof ArrayBuffer ? 'resource-limit' : 'invalid-input' }
     const loadedDocument = await PDFDocument.load(request.bytes, { updateMetadata: false })
+    if (loadedDocument.isEncrypted) throw new EncryptedPdfError()
     if (loadedDocument.getPageCount() > MAX_PDF_PAGE_COUNT) throw new ResourceLimitError()
     const fields = loadedDocument.getForm().getFields()
     if (fields.length > MAX_FIELDS) return { id, ok: false, code: 'resource-limit' }
@@ -92,6 +97,7 @@ async function handle(request: PdfFormWorkerRequest): Promise<PdfFormWorkerRespo
     return { id, ok: false, code: 'invalid-input' }
   }
   try {
+    await validateTextEncoding(document, request.values)
     applyValues(document, request.values)
     if (request.flatten) document.getForm().flatten()
     const bytes = await document.save({ useObjectStreams: true })
@@ -99,7 +105,12 @@ async function handle(request: PdfFormWorkerRequest): Promise<PdfFormWorkerRespo
     return { id, ok: true, operation: 'save', bytes: ownedBuffer(bytes) }
   } catch (error) {
     console.error('Local PDF form save failed.', error)
-    return { id, ok: false, code: error instanceof ResourceLimitError ? 'resource-limit' : 'save-failed' }
+    const code = error instanceof ResourceLimitError
+      ? 'resource-limit'
+      : (error instanceof UnsupportedCharsError || (error instanceof Error && /winansi cannot encode/i.test(error.message)))
+        ? 'unsupported-chars'
+        : 'save-failed'
+    return { id, ok: false, code }
   }
 }
 
@@ -154,6 +165,24 @@ function validId(value: unknown): number {
   return value && typeof value === 'object' && 'id' in value && Number.isSafeInteger(value.id) ? Number(value.id) : 0
 }
 
+async function validateTextEncoding(pdf: PDFDocument, values: PdfFormFieldValue[]): Promise<void> {
+  const hasText = values.some((value) => value?.kind === 'text' && typeof value.value === 'string' && value.value.length > 0)
+  if (!hasText) return
+  const fields = pdf.getForm().getFields()
+  const probeFont = await pdf.embedStandardFont(StandardFonts.Helvetica)
+  for (const value of values) {
+    if (value?.kind !== 'text' || typeof value.value !== 'string' || !value.value) continue
+    if (!(fields[value.index] instanceof PDFTextField)) continue
+    try {
+      probeFont.encodeText(value.value)
+    } catch {
+      throw new UnsupportedCharsError()
+    }
+  }
+}
+
 class ResourceLimitError extends Error {}
+class EncryptedPdfError extends Error {}
+class UnsupportedCharsError extends Error {}
 
 export {}

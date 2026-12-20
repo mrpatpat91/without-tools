@@ -76,8 +76,12 @@ export function parseTableConvertWorkbook(
       } else {
         preflightTableConvertJson(text)
         const table = normalizeJsonTable(JSON.parse(text) as unknown)
+        // Build via aoa_to_sheet so special keys like "__proto__" never trigger SheetJS's "__proto___NaN" quirk.
         const sheet = table.columns.length
-          ? xlsx.utils.json_to_sheet(table.rows, { header: table.columns })
+          ? xlsx.utils.aoa_to_sheet([
+            table.columns,
+            ...table.rows.map((row) => table.columns.map((col) => (Object.prototype.hasOwnProperty.call(row, col) ? row[col] : ''))),
+          ])
           : xlsx.utils.aoa_to_sheet([])
         workbook = xlsx.utils.book_new()
         xlsx.utils.book_append_sheet(workbook, sheet, english ? 'Data' : 'Daten')

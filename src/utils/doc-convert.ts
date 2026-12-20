@@ -323,20 +323,33 @@ function safeUnzip(bytes: Uint8Array, predicate: (name: string) => boolean): Rec
 
 // ---- DOCX -> Markdown -----------------------------------------------------
 
+function getPartCaseInsensitive(parts: Record<string, Uint8Array>, target: string): Uint8Array | undefined {
+  if (parts[target]) return parts[target]
+  const lower = target.toLowerCase()
+  for (const key of Object.keys(parts)) {
+    if (key.toLowerCase() === lower) return parts[key]
+  }
+  return undefined
+}
+
 function parseDocxToMarkdown(bytes: Uint8Array): { markdown: string; sections: number } {
   const parts = safeUnzip(
     bytes,
-    (name) =>
-      name === 'word/document.xml'
-      || name === 'word/_rels/document.xml.rels'
-      || name === 'word/numbering.xml'
-      || name === 'word/footnotes.xml',
+    (name) => {
+      const lower = name.toLowerCase()
+      return lower === 'word/document.xml'
+        || lower === 'word/_rels/document.xml.rels'
+        || lower === 'word/numbering.xml'
+        || lower === 'word/footnotes.xml'
+    },
   )
-  const docBytes = parts['word/document.xml']
+  const docBytes = getPartCaseInsensitive(parts, 'word/document.xml')
   if (!docBytes) throw new DocConvertError('invalid-document')
 
-  const relsMap = parseRelationships(parts['word/_rels/document.xml.rels'] ? decodeUtf8(parts['word/_rels/document.xml.rels']) : '')
-  const numKinds = parseDocxNumbering(parts['word/numbering.xml'] ? decodeUtf8(parts['word/numbering.xml']) : '')
+  const relsBytes = getPartCaseInsensitive(parts, 'word/_rels/document.xml.rels')
+  const numBytes = getPartCaseInsensitive(parts, 'word/numbering.xml')
+  const relsMap = parseRelationships(relsBytes ? decodeUtf8(relsBytes) : '')
+  const numKinds = parseDocxNumbering(numBytes ? decodeUtf8(numBytes) : '')
   const xml = decodeUtf8(docBytes)
 
   const bodyMatch = /<w:body\b[^>]*>([\s\S]*?)<\/w:body>/i.exec(xml)
@@ -344,8 +357,9 @@ function parseDocxToMarkdown(bytes: Uint8Array): { markdown: string; sections: n
   const lines = convertDocxBody(body, relsMap, numKinds)
   let sections = Math.max(1, lines.filter((l) => /^#{1,3}\s+/.test(l)).length)
 
-  if (parts['word/footnotes.xml']) {
-    const fnXml = decodeUtf8(parts['word/footnotes.xml'])
+  const footnotesBytes = getPartCaseInsensitive(parts, 'word/footnotes.xml')
+  if (footnotesBytes) {
+    const fnXml = decodeUtf8(footnotesBytes)
     const fnMatches = [...fnXml.matchAll(/<w:footnote\b[^>]*w:id="(\d+)"[^>]*>([\s\S]*?)<\/w:footnote>/gi)]
       .filter((m) => Number(m[1]) > 0)
     const fnLines: string[] = []
@@ -456,6 +470,11 @@ function convertDocxTable(tblXml: string, rels: Map<string, string>): string {
       const tcXml = trXml.slice(tcStart, tcEnd.closeEnd)
       const cellText = convertDocxParagraphsPlain(tcXml, rels).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|').trim()
       cells.push(cellText)
+      const gridSpanMatch = /<w:gridSpan\b[^>]*w:val="(\d+)"/i.exec(tcXml)
+      if (gridSpanMatch) {
+        const span = Math.min(32, Math.max(1, Number.parseInt(gridSpanMatch[1], 10)))
+        for (let s = 1; s < span; s++) cells.push('')
+      }
       j = tcEnd.closeEnd
     }
     if (cells.length) rows.push(cells)
@@ -602,8 +621,8 @@ function extractSingleRunMarkdown(rXml: string): string {
 // ---- ODT -> Markdown ------------------------------------------------------
 
 function parseOdtToMarkdown(bytes: Uint8Array): { markdown: string; sections: number } {
-  const parts = safeUnzip(bytes, (name) => name === 'content.xml')
-  const contentBytes = parts['content.xml']
+  const parts = safeUnzip(bytes, (name) => name.toLowerCase() === 'content.xml')
+  const contentBytes = getPartCaseInsensitive(parts, 'content.xml')
   if (!contentBytes) throw new DocConvertError('invalid-document')
   const xml = decodeUtf8(contentBytes)
 
@@ -660,9 +679,14 @@ function parseOdtToMarkdown(bytes: Uint8Array): { markdown: string; sections: nu
       const rows: string[][] = []
       for (const tr of chunk.matchAll(/<table:table-row\b[^>]*>([\s\S]*?)<\/table:table-row>/gi)) {
         const cells: string[] = []
-        for (const tc of tr[1].matchAll(/<table:table-cell\b[^>]*>([\s\S]*?)<\/table:table-cell>/gi)) {
-          const cellWithSpaces = tc[1].replace(/<\/text:p\s*>/gi, '</text:p> ')
-          cells.push(odtInlineToMarkdown(cellWithSpaces, styleFlags).replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim())
+        for (const tc of tr[1].matchAll(/<table:table-cell\b([^>]*?)(?:\/>|>([\s\S]*?)<\/table:table-cell>)/gi)) {
+          const attrs = tc[1] ?? ''
+          const inner = tc[2] ?? ''
+          const cellWithSpaces = inner.replace(/<\/text:p\s*>/gi, '</text:p> ')
+          const text = odtInlineToMarkdown(cellWithSpaces, styleFlags).replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim()
+          const repeatAttr = getXmlAttr(attrs, 'table:number-columns-repeated')
+          const repeat = repeatAttr ? Math.min(64, Math.max(1, Number.parseInt(repeatAttr, 10) || 1)) : 1
+          for (let r = 0; r < repeat; r++) cells.push(text)
         }
         if (cells.length) rows.push(cells)
       }
@@ -715,7 +739,9 @@ function parsePptxToMarkdown(bytes: Uint8Array): { markdown: string; slides: num
 
   const out: string[] = []
   for (const num of slideNums) {
-    const slideXml = decodeUtf8(parts[`ppt/slides/slide${num}.xml`]!)
+    const slideBytes = getPartCaseInsensitive(parts, `ppt/slides/slide${num}.xml`)
+    if (!slideBytes) continue
+    const slideXml = decodeUtf8(slideBytes)
     const slideWithoutTables = slideXml.replace(/<a:tbl\b[^>]*>[\s\S]*?<\/a:tbl>/gi, '')
     const paras: string[] = []
     for (const m of slideWithoutTables.matchAll(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/gi)) {
@@ -753,7 +779,7 @@ function parsePptxToMarkdown(bytes: Uint8Array): { markdown: string; slides: num
     if (paras.length > 1) out.push('')
     for (const t of tables) out.push(t, '')
 
-    const notesPart = parts[`ppt/notesSlides/notesSlide${num}.xml`]
+    const notesPart = getPartCaseInsensitive(parts, `ppt/notesSlides/notesSlide${num}.xml`)
     if (notesPart) {
       const notesXml = decodeUtf8(notesPart)
       const noteLines = [...notesXml.matchAll(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/gi)]
@@ -775,15 +801,16 @@ function parsePptxToMarkdown(bytes: Uint8Array): { markdown: string; slides: num
 
 function parseEpubToMarkdown(bytes: Uint8Array): { markdown: string; chapters: number } {
   const parts = safeUnzip(bytes, (name) => /\.(?:xml|opf|xhtml|html|htm)$/i.test(name))
-  const containerBytes = parts['META-INF/container.xml']
+  const containerBytes = getPartCaseInsensitive(parts, 'META-INF/container.xml')
   if (!containerBytes) throw new DocConvertError('invalid-document')
   const containerXml = decodeUtf8(containerBytes)
   const rawOpfPath = /full-path=["']([^"']+)["']/i.exec(containerXml)?.[1]
   const opfPath = rawOpfPath ? safeDecodeUri(rawOpfPath) : ''
-  if (!opfPath || !parts[opfPath]) throw new DocConvertError('invalid-document')
+  const opfBytes = opfPath ? getPartCaseInsensitive(parts, opfPath) : undefined
+  if (!opfPath || !opfBytes) throw new DocConvertError('invalid-document')
 
   const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : ''
-  const opfXml = decodeUtf8(parts[opfPath])
+  const opfXml = decodeUtf8(opfBytes)
 
   const manifest = new Map<string, string>()
   for (const m of opfXml.matchAll(/<item\b([^>]*)\/?\s*>/gi)) {
@@ -792,12 +819,13 @@ function parseEpubToMarkdown(bytes: Uint8Array): { markdown: string; chapters: n
     if (id && href) manifest.set(id, resolveRelativePath(opfDir, safeDecodeUri(decodeXmlEntities(href.split('#')[0]))))
   }
 
-  const spineIds = [...opfXml.matchAll(/<itemref\b[^>]*idref="([^"]+)"/gi)].map((m) => m[1])
+  const spineIds = [...opfXml.matchAll(/<itemref\b[^>]*idref=["']([^"']+)["']/gi)].map((m) => m[1])
   const chapters: string[] = []
   for (const id of spineIds) {
     const target = manifest.get(id)
-    if (!target || !parts[target]) continue
-    const md = htmlToMarkdown(decodeUtf8OrLatin1(parts[target])).trim()
+    const targetBytes = target ? getPartCaseInsensitive(parts, target) : undefined
+    if (!targetBytes) continue
+    const md = htmlToMarkdown(decodeUtf8OrLatin1(targetBytes)).trim()
     if (md) chapters.push(md)
   }
 
@@ -807,8 +835,23 @@ function parseEpubToMarkdown(bytes: Uint8Array): { markdown: string; chapters: n
 
 // ---- RTF -> Markdown ------------------------------------------------------
 
+function rtfCodepageDecoder(codepage: number | undefined): TextDecoder {
+  const encoding = codepage && codepage >= 1250 && codepage <= 1258
+    ? `windows-${codepage}`
+    : codepage === 932 ? 'shift_jis'
+      : codepage === 936 ? 'gbk'
+        : codepage === 949 ? 'euc-kr'
+          : codepage === 950 ? 'big5'
+            : 'windows-1252'
+  try {
+    return new TextDecoder(encoding)
+  } catch {
+    return new TextDecoder('windows-1252')
+  }
+}
+
 export function parseRtfToMarkdown(bytes: Uint8Array): string {
-  const raw = new TextDecoder('windows-1252').decode(bytes)
+  const raw = new TextDecoder('latin1').decode(bytes)
   if (!raw.trimStart().startsWith('{\\rtf')) throw new DocConvertError('invalid-document')
 
   const skipDestinations = new Set([
@@ -822,10 +865,15 @@ export function parseRtfToMarkdown(bytes: Uint8Array): string {
   let state: Frame = { skip: false, bold: false, italic: false, uc: 1 }
   let out = ''
   let i = 0
+  let pendingHighSurrogate: number | null = null
 
   const emitChar = (ch: string): void => {
     if (state.skip) return
     out += ch
+  }
+
+  const flushSurrogate = (): void => {
+    pendingHighSurrogate = null
   }
 
   const applyFmtToggle = (kind: 'bold' | 'italic', enable: boolean): void => {
@@ -835,16 +883,18 @@ export function parseRtfToMarkdown(bytes: Uint8Array): string {
     out += kind === 'bold' ? '**' : '*'
   }
 
-  const win1252 = new TextDecoder('windows-1252')
+  let ansiDecoder = rtfCodepageDecoder(undefined)
 
   while (i < raw.length) {
     const ch = raw[i]
     if (ch === '{') {
+      flushSurrogate()
       stack.push({ ...state })
       i += 1
       continue
     }
     if (ch === '}') {
+      flushSurrogate()
       const prev = stack.pop()
       if (prev) {
         if (!state.skip && state.italic && !prev.italic) out += '*'
@@ -864,16 +914,19 @@ export function parseRtfToMarkdown(bytes: Uint8Array): string {
         continue
       }
       if (next === '\\' || next === '{' || next === '}') {
+        flushSurrogate()
         emitChar(next)
         i += 1
         continue
       }
       if (next === '\n' || next === '\r') {
+        flushSurrogate()
         emitChar('\n')
         i += 1
         continue
       }
       if (next === '~') {
+        flushSurrogate()
         emitChar(' ')
         i += 1
         continue
@@ -883,9 +936,10 @@ export function parseRtfToMarkdown(bytes: Uint8Array): string {
         continue
       }
       if (next === '\'') {
+        flushSurrogate()
         const hex = raw.slice(i + 1, i + 3)
         if (/^[\da-f]{2}$/i.test(hex)) {
-          emitChar(win1252.decode(new Uint8Array([Number.parseInt(hex, 16)])))
+          emitChar(ansiDecoder.decode(new Uint8Array([Number.parseInt(hex, 16)])))
           i += 3
         } else {
           i += 1
@@ -902,23 +956,35 @@ export function parseRtfToMarkdown(bytes: Uint8Array): string {
       const param = paramStr ? Number.parseInt(paramStr, 10) : undefined
       i += ctrl[0].length
 
+      if (word !== 'u') flushSurrogate()
       if (skipDestinations.has(word)) {
         state.skip = true
         continue
       }
-      if (word === 'par' || word === 'sect' || word === 'page') emitChar('\n\n')
+      if (word === 'ansicpg' && param !== undefined) ansiDecoder = rtfCodepageDecoder(param)
+      else if (word === 'par' || word === 'sect' || word === 'page') emitChar('\n\n')
       else if (word === 'line') emitChar('\n')
       else if (word === 'tab') emitChar('\t')
       else if (word === 'b') applyFmtToggle('bold', param !== 0)
       else if (word === 'i') applyFmtToggle('italic', param !== 0)
       else if (word === 'uc' && param !== undefined && param >= 0) state.uc = param
       else if (word === 'u' && param !== undefined) {
-        const cp = param < 0 ? param + 65536 : param
-        if (cp >= 0 && cp <= 0x10ffff && !(cp >= 0xd800 && cp <= 0xdfff)) emitChar(String.fromCodePoint(cp))
-        // Skip fallback replacement chars
+        const unit = param < 0 ? param + 65536 : param
+        if (unit >= 0xd800 && unit <= 0xdbff) {
+          pendingHighSurrogate = unit
+        } else if (unit >= 0xdc00 && unit <= 0xdfff && pendingHighSurrogate !== null) {
+          const full = 0x10000 + ((pendingHighSurrogate - 0xd800) << 10) + (unit - 0xdc00)
+          emitChar(String.fromCodePoint(full))
+          pendingHighSurrogate = null
+        } else if (unit >= 0 && unit <= 0x10ffff && !(unit >= 0xd800 && unit <= 0xdfff)) {
+          pendingHighSurrogate = null
+          emitChar(String.fromCodePoint(unit))
+        }
+        // Skip fallback replacement chars, but never swallow a following control word (e.g. \par).
         let skipped = 0
         while (skipped < state.uc && i < raw.length) {
           if (raw[i] === '\\' && raw[i + 1] === '\'') i += 4
+          else if (raw[i] === '\\' || raw[i] === '}' || raw[i] === '{') break
           else i += 1
           skipped += 1
         }
@@ -929,7 +995,10 @@ export function parseRtfToMarkdown(bytes: Uint8Array): string {
       else if (word === 'bullet') emitChar('•')
       continue
     }
-    if (ch !== '\r' && ch !== '\n') emitChar(ch)
+    if (ch !== '\r' && ch !== '\n') {
+      flushSurrogate()
+      emitChar(ch)
+    }
     i += 1
   }
 

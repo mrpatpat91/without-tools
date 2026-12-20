@@ -117,7 +117,7 @@ export function extractChatTextFromZip(zipBytes: Uint8Array): string {
   return new TextDecoder('utf-8').decode(chosen.bytes).replace(/^\uFEFF/, '')
 }
 
-function parseDateTime(dateStr: string, timeStr: string): Date | null {
+function parseDateTime(dateStr: string, timeStr: string, slashMonthFirst?: boolean): Date | null {
   const cleanTime = timeStr.replace(/[\u00A0\u202F]/g, ' ').trim()
   const ampmMatch = cleanTime.match(/([APap])\.?[Mm]\.?$/)
   const hasAmPm = Boolean(ampmMatch)
@@ -175,6 +175,9 @@ function parseDateTime(dateStr: string, timeStr: string): Date | null {
     } else if (b > 12) {
       month = a
       day = b
+    } else if (slashMonthFirst !== undefined) {
+      month = slashMonthFirst ? a : b
+      day = slashMonthFirst ? b : a
     } else if (hasAmPm) {
       month = a
       day = b
@@ -219,13 +222,29 @@ export function parseWhatsAppChat(rawText: string): ParsedChatMessage[] {
   const lines = normalized.split('\n')
   const messages: ParsedChatMessage[] = []
 
+  // Pre-scan slash dates so DD/MM vs MM/DD stays consistent across the entire chat.
+  let slashMonthFirst: boolean | undefined
+  let dayFirstVotes = 0
+  let monthFirstVotes = 0
+  for (const rawLine of lines) {
+    const line = rawLine.replace(LEADING_BIDI_RE, '')
+    const match = line.match(IOS_LINE_RE) ?? line.match(ANDROID_LINE_RE)
+    if (!match || !match[1].includes('/')) continue
+    const parts = match[1].split('/').map((n) => Number.parseInt(n, 10))
+    if (parts.length !== 3) continue
+    if (parts[0] > 12 && parts[1] <= 12) dayFirstVotes += 1
+    else if (parts[1] > 12 && parts[0] <= 12) monthFirstVotes += 1
+  }
+  if (monthFirstVotes > dayFirstVotes) slashMonthFirst = true
+  else if (dayFirstVotes > monthFirstVotes) slashMonthFirst = false
+
   for (const rawLine of lines) {
     const line = rawLine.replace(LEADING_BIDI_RE, '')
     const match = line.match(IOS_LINE_RE) ?? line.match(ANDROID_LINE_RE)
 
     if (match) {
       const [, dateStr, timeStr, rest] = match
-      const timestamp = parseDateTime(dateStr, timeStr)
+      const timestamp = parseDateTime(dateStr, timeStr, slashMonthFirst)
       if (!timestamp) continue
 
       const colonIdx = rest.indexOf(': ')

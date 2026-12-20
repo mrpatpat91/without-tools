@@ -38,7 +38,18 @@ export function formatJsonText(input: string, options: JsonFormatOptions): JsonF
   }
   let parsed: unknown
   try {
-    parsed = JSON.parse(input)
+    const rawJson = (JSON as unknown as { rawJSON?: (src: string) => unknown }).rawJSON
+    parsed = typeof rawJson === 'function'
+      ? (JSON.parse as unknown as (text: string, reviver?: (key: string, value: unknown, context?: { source?: string }) => unknown) => unknown)(
+        input,
+        (_key, value, context) => {
+          if (typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value) && typeof context?.source === 'string') {
+            return rawJson(context.source)
+          }
+          return value
+        },
+      )
+      : JSON.parse(input)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Invalid JSON.'
     const location = extractJsonErrorPosition(input, message)
@@ -47,9 +58,11 @@ export function formatJsonText(input: string, options: JsonFormatOptions): JsonF
 
   let keys = 0
   let maxDepth = 0
+  const isRawJson = (JSON as unknown as { isRawJSON?: (value: unknown) => boolean }).isRawJSON
   const inspect = (value: unknown, depth: number): unknown => {
     if (depth > MAX_JSON_DEPTH) throw new RangeError(`JSON nesting exceeds ${MAX_JSON_DEPTH} levels.`)
     if (depth > maxDepth) maxDepth = depth
+    if (typeof isRawJson === 'function' && isRawJson(value)) return value
     if (Array.isArray(value)) {
       return value.map((item) => inspect(item, depth + 1))
     }

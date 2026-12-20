@@ -116,7 +116,8 @@ function extractClaudeMessageParts(raw: Record<string, unknown>): { text: string
       const rec = att as Record<string, unknown>
       const name = typeof rec.file_name === 'string' ? rec.file_name : 'attachment'
       if (typeof rec.extracted_content === 'string' && rec.extracted_content.trim()) {
-        textChunks.push(`\n> Attachment: **${name}**\n`)
+        const quoted = rec.extracted_content.trim().split('\n').map((line) => `> ${line}`).join('\n')
+        textChunks.push(`\n> Attachment: **${name}**\n>\n${quoted}\n`)
       } else {
         textChunks.push(`\n> Attachment: **${name}**`)
       }
@@ -298,7 +299,11 @@ export function parseAiChatExport(rawInput: string | Uint8Array, fileName = 'con
     throw new Error('empty-export')
   }
 
-  const firstObj = list.find((item) => item && typeof item === 'object') as Record<string, unknown> | undefined
+  const firstObj = list.find((item) => {
+    if (!item || typeof item !== 'object') return false
+    const rec = item as Record<string, unknown>
+    return Array.isArray(rec.chat_messages) || (Boolean(rec.mapping) && typeof rec.mapping === 'object')
+  }) as Record<string, unknown> | undefined
   if (!firstObj) {
     throw new Error('unsupported-format')
   }

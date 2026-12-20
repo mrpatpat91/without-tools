@@ -283,6 +283,9 @@ export function anonymizeText(input: string, options: MaskOptions = {}): MaskRes
 
   const mappings: MaskMapping[] = []
   const valueToPlaceholder = new Map<string, string>()
+  const existingPlaceholders = new Set(
+    input.match(/\[(?:EMAIL|IBAN|PHONE|IP|CARD|SECRET|VAT_ID|TERM)_\d+\]/g) ?? [],
+  )
   const nextIndex: Record<MaskEntityType, number> = {
     email: 0,
     iban: 0,
@@ -299,14 +302,17 @@ export function anonymizeText(input: string, options: MaskOptions = {}): MaskRes
 
   for (const span of accepted) {
     output += input.slice(lastPos, span.start)
-    const normalizedKey = span.type === 'term' || span.type === 'email'
+    const normalizedKey = span.type === 'term' || span.type === 'email' || span.type === 'iban'
       ? `${span.type}:${span.original.toLowerCase()}`
       : `${span.type}:${span.original}`
 
     let placeholder = valueToPlaceholder.get(normalizedKey)
     if (!placeholder) {
-      nextIndex[span.type] += 1
-      placeholder = `[${PLACEHOLDER_PREFIX[span.type]}_${nextIndex[span.type]}]`
+      do {
+        nextIndex[span.type] += 1
+        placeholder = `[${PLACEHOLDER_PREFIX[span.type]}_${nextIndex[span.type]}]`
+      } while (existingPlaceholders.has(placeholder))
+      existingPlaceholders.add(placeholder)
       valueToPlaceholder.set(normalizedKey, placeholder)
       mappings.push({
         placeholder,

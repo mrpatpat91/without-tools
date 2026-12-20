@@ -106,6 +106,22 @@ export function formatCodePoint(codePoint: number): string {
   return `U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}`
 }
 
+const EMOJI_BASE_RE = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u20E3\u2764]/u
+
+function isEmojiZwj(text: string, index: number): boolean {
+  const prevIndex = index >= 2 && (text.charCodeAt(index - 1) & 0xfc00) === 0xdc00 && (text.charCodeAt(index - 2) & 0xfc00) === 0xd800
+    ? index - 2
+    : index - 1
+  if (prevIndex < 0) return false
+  const prevCp = text.codePointAt(prevIndex)
+  const nextCp = text.codePointAt(index + 1)
+  if (prevCp === undefined || nextCp === undefined) return false
+  const prevIsEmoji = EMOJI_BASE_RE.test(String.fromCodePoint(prevCp))
+    || (prevCp >= 0x1f3fb && prevCp <= 0x1f3ff)
+    || prevCp === 0xfe0f
+  return prevIsEmoji && EMOJI_BASE_RE.test(String.fromCodePoint(nextCp))
+}
+
 export function inspectHiddenUnicode(text: string): UnicodeInspection {
   const findings: UnicodeFinding[] = []
   const counts: Record<UnicodeCategory, number> = {
@@ -118,6 +134,7 @@ export function inspectHiddenUnicode(text: string): UnicodeInspection {
   for (let i = 0; i < text.length; i += 1) {
     const codePoint = text.codePointAt(i)
     if (codePoint === undefined) continue
+    if (codePoint === 0x200d && isEmojiZwj(text, i)) continue
     const spec = CHAR_SPECS[codePoint] ?? (codePoint >= 0xe0000 && codePoint <= 0xe007f
       ? { category: 'invisible' as const, name: { de: 'Unicode-Tag-Zeichen', en: 'Unicode Tag character' } }
       : undefined)
@@ -160,8 +177,8 @@ export function cleanHiddenUnicode(text: string, options: CleanOptions): CleanRe
 
     if (spec) {
       if (spec.category === 'invisible' && options.removeInvisible) {
-        // Preserve Zero-Width Joiner (U+200D) so multi-codepoint emoji sequences stay intact.
-        if (codePoint === 0x200d) {
+        // Preserve Zero-Width Joiner (U+200D) only inside emoji sequences.
+        if (codePoint === 0x200d && isEmojiZwj(text, i)) {
           out += chunk
           i += step - 1
           continue

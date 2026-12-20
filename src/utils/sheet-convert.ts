@@ -239,10 +239,15 @@ export function exportWorksheet(
       Array.from({ length: colCount }, (_, idx) => formatCell(Array.isArray(aoa[0]) ? aoa[0][idx] : '') || `column_${idx + 1}`),
     )
     const records = aoa.slice(1).map((row) => {
-      const obj: Record<string, unknown> = {}
+      const obj: Record<string, unknown> = Object.create(null) as Record<string, unknown>
       headers.forEach((h, idx) => {
         const val = Array.isArray(row) ? row[idx] : ''
-        obj[h] = val instanceof Date ? val.toISOString() : val === undefined ? null : val
+        Object.defineProperty(obj, h, {
+          value: val instanceof Date ? val.toISOString() : val === undefined ? null : val,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        })
       })
       return obj
     })

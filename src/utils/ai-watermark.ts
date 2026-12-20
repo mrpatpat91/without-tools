@@ -131,6 +131,45 @@ const VARIATION_SELECTORS_RE = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu
 const TAG_BLOCK_RE = /[\u{E0000}-\u{E007F}]/gu
 const ALL_INVISIBLE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u180E\u00AD\uFE00-\uFE0F\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu
 const UNUSUAL_SPACE_RE = /[\u202F\u2000-\u200A\u00A0\u205F]/g
+const EMOJI_BASE_RE = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u20E3\u2764]/u
+
+function isEmojiJoiner(text: string, index: number): boolean {
+  const ch = text[index]
+  if (ch !== '\u200D' && ch !== '\uFE0F') return false
+  // Inspect previous code point (handling surrogate pairs).
+  const prevIndex = index >= 2 && (text.charCodeAt(index - 1) & 0xfc00) === 0xdc00 && (text.charCodeAt(index - 2) & 0xfc00) === 0xd800
+    ? index - 2
+    : index - 1
+  if (prevIndex < 0) return false
+  const prevCp = text.codePointAt(prevIndex)
+  if (prevCp === undefined) return false
+  const prevChar = String.fromCodePoint(prevCp)
+  const prevIsEmoji = EMOJI_BASE_RE.test(prevChar)
+    || (prevCp >= 0x1f3fb && prevCp <= 0x1f3ff) // skin tone modifier
+    || (ch === '\u200D' && prevCp === 0xfe0f) // e.g. ❤️‍🔥 or 👩🏻‍💻
+  if (ch === '\uFE0F') return prevIsEmoji
+  // For ZWJ (U+200D), require emoji base before AND after (skipping optional FE0F/skin tone).
+  if (!prevIsEmoji) return false
+  const nextCp = text.codePointAt(index + 1)
+  if (nextCp === undefined) return false
+  return EMOJI_BASE_RE.test(String.fromCodePoint(nextCp))
+}
+
+function stripInvisibleChars(text: string): string {
+  return text.replace(ALL_INVISIBLE_RE, (match, offset: number, whole: string) => (
+    isEmojiJoiner(whole, offset) ? match : ''
+  ))
+}
+
+function countNonEmojiMatches(text: string, re: RegExp): number {
+  let count = 0
+  const clone = new RegExp(re.source, re.flags)
+  let m: RegExpExecArray | null
+  while ((m = clone.exec(text)) !== null) {
+    if (!isEmojiJoiner(text, m.index)) count += 1
+  }
+  return count
+}
 
 const HOMOGLYPH_TO_LATIN: Record<string, string> = {
   // Cyrillic lookalikes
@@ -298,7 +337,7 @@ const DE_CLICHE_REGEXES = DE_CLICHES.map((phrase) => {
 })
 
 function tokenizeLowerWords(text: string): string[] {
-  const cleaned = text.replace(ALL_INVISIBLE_RE, '').replace(UNUSUAL_SPACE_RE, ' ')
+  const cleaned = stripInvisibleChars(text).replace(UNUSUAL_SPACE_RE, ' ')
   const matches = cleaned.toLowerCase().match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)
   return matches ?? []
 }
@@ -326,8 +365,7 @@ function tokenizeWithOffsets(text: string): PositionedToken[] {
 }
 
 function splitIntoSentences(text: string): string[] {
-  const cleaned = text
-    .replace(ALL_INVISIBLE_RE, '')
+  const cleaned = stripInvisibleChars(text)
     .replace(UNUSUAL_SPACE_RE, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -339,11 +377,8 @@ function splitIntoSentences(text: string): string[] {
 }
 
 export function auditTextStylometry(text: string, locale: Locale): StylometryAudit {
-  const zeroWidthMatches = text.match(ZERO_WIDTH_BIDI_RE)
-  const zeroWidthCount = zeroWidthMatches ? zeroWidthMatches.length : 0
-
-  const variationMatches = text.match(VARIATION_SELECTORS_RE)
-  const variationSelectorCount = variationMatches ? variationMatches.length : 0
+  const zeroWidthCount = countNonEmojiMatches(text, ZERO_WIDTH_BIDI_RE)
+  const variationSelectorCount = countNonEmojiMatches(text, VARIATION_SELECTORS_RE)
 
   const tagMatches = text.match(TAG_BLOCK_RE)
   const tagBlockCount = tagMatches ? tagMatches.length : 0
@@ -353,7 +388,7 @@ export function auditTextStylometry(text: string, locale: Locale): StylometryAud
   const unusualSpaceMatches = text.match(UNUSUAL_SPACE_RE)
   const unusualSpaceCount = unusualSpaceMatches ? unusualSpaceMatches.length : 0
 
-  const strippedInvisible = text.replace(ALL_INVISIBLE_RE, '').replace(UNUSUAL_SPACE_RE, ' ')
+  const strippedInvisible = stripInvisibleChars(text).replace(UNUSUAL_SPACE_RE, ' ')
   const homoResult = normalizeMixedHomoglyphs(strippedInvisible)
   const homoglyphCount = homoResult.count
 
@@ -2500,8 +2535,7 @@ export function perturbTokenChain(text: string, options: PerturbOptions): Pertur
   const removedTagChars = beforeAudit.tagBlockCount
   const normalizedSpaces = beforeAudit.unusualSpaceCount
 
-  let working = text
-    .replace(ALL_INVISIBLE_RE, '')
+  let working = stripInvisibleChars(text)
     .replace(UNUSUAL_SPACE_RE, ' ')
 
   const homoRes = normalizeMixedHomoglyphs(working)
@@ -3416,7 +3450,37 @@ function detectFormatFromBytes(bytes: Uint8Array, fileName?: string): Provenance
 const SVG_PROVENANCE_COMMENT_RE =
   /\b(?:c2pa|jumb|content\s+credentials|anthropic|claude|openai|chatgpt|dall[·\s-]?e|sora|gemini|imagen|synthid|midjourney|firefly|stable\s*diffusion|flux|comfyui|automatic1111|ai[_\s-]?generated|trainedalgorithmicmedia|digitalsourcetype|xmpmeta|xpacket|provenance|generated\s+(?:by|with)\s+(?:ai|claude|gpt|gemini))\b/i
 
-const SVG_METADATA_BLOCK_RE = /<metadata\b[^>]*>[\s\S]*?<\/metadata\s*>/gi
+function findSvgMetadataRanges(svg: string): Array<{ start: number; end: number }> {
+  const ranges: Array<{ start: number; end: number }> = []
+  const tagRe = /<(\/?)metadata\b[^>]*?(\/?)>/gi
+  let depth = 0
+  let outerStart = -1
+  let m: RegExpExecArray | null
+  while ((m = tagRe.exec(svg)) !== null) {
+    const isClose = m[1] === '/'
+    const isSelfClose = m[2] === '/'
+    if (isSelfClose) continue
+    if (!isClose) {
+      if (depth === 0) outerStart = m.index
+      depth += 1
+    } else if (depth > 0) {
+      depth -= 1
+      if (depth === 0 && outerStart >= 0) {
+        ranges.push({ start: outerStart, end: m.index + m[0].length })
+        outerStart = -1
+      }
+    }
+  }
+  return ranges
+}
+
+function unescapePdfString(raw: string): string {
+  return raw.replace(/\\([\\()nrtbf])/g, (_, ch: string) => (
+    ch === 'n' ? '\n' : ch === 'r' ? '\r' : ch === 't' ? '\t' : ch === 'b' ? '\b' : ch === 'f' ? '\f' : ch
+  ))
+}
+
+const SVG_DESC_BLOCK_RE = /<desc\b[^>]*>[\s\S]*?<\/desc\s*>/gi
 const SVG_C2PA_BLOCK_RE = /<c2pa:[A-Za-z0-9_.-]+\b[^>]*>[\s\S]*?<\/c2pa:[A-Za-z0-9_.-]+\s*>|<c2pa:[A-Za-z0-9_.-]+\b[^>]*\/>/gi
 const SVG_XMP_BLOCK_RE = /<x:xmpmeta\b[^>]*>[\s\S]*?<\/x:xmpmeta\s*>/gi
 const SVG_RDF_BLOCK_RE = /<rdf:RDF\b[^>]*>[\s\S]*?<\/rdf:RDF\s*>/gi
@@ -3526,11 +3590,11 @@ function scanPdfProvenanceText(
   chunks: ProvenanceChunk[],
   analyzePayloadText: (chunkType: string, text: string) => void,
 ): void {
-  // Match parenthesized /Info fields
-  const infoParenRe = /\/(Producer|Creator|Author|Keywords|Subject)\s*\(([^)]{1,180})\)/g
+  // Match parenthesized /Info fields (preserving escaped parentheses like \(Claude\))
+  const infoParenRe = /\/(Producer|Creator|Author|Keywords|Subject)\s*\(((?:\\.|[^\\)]){1,180})\)/g
   let im: RegExpExecArray | null
   while ((im = infoParenRe.exec(text)) !== null) {
-    const val = im[2].trim()
+    const val = unescapePdfString(im[2]).trim()
     if (!val) continue
     chunks.push({ chunkType: `PDF /${im[1]}`, byteLength: im[0].length, detail: val })
     analyzePayloadText(`PDF /${im[1]}`, val)
@@ -3768,9 +3832,16 @@ export function scanFileProvenance(bytes: Uint8Array, fileName?: string): Proven
       hasC2pa = true
       scanBlock('c2pa:manifest', m[0], 'SVG C2PA Content Credentials element')
     }
-    for (const m of svgText.matchAll(SVG_METADATA_BLOCK_RE)) {
-      if (/\bc2pa\b|jumb|content\s+credentials/i.test(m[0])) hasC2pa = true
-      scanBlock('SVG <metadata>', m[0], 'SVG XML metadata block (XMP / RDF / C2PA)')
+    for (const range of findSvgMetadataRanges(svgText)) {
+      const block = svgText.slice(range.start, range.end)
+      if (/\bc2pa\b|jumb|content\s+credentials/i.test(block)) hasC2pa = true
+      scanBlock('SVG <metadata>', block, 'SVG XML metadata block (XMP / RDF / C2PA)')
+    }
+    for (const m of svgText.matchAll(SVG_DESC_BLOCK_RE)) {
+      if (SVG_PROVENANCE_COMMENT_RE.test(m[0])) {
+        if (/\bc2pa\b|jumb|content\s+credentials/i.test(m[0])) hasC2pa = true
+        scanBlock('SVG <desc>', m[0], 'AI / provenance description inside SVG')
+      }
     }
     for (const m of svgText.matchAll(SVG_XMP_BLOCK_RE)) {
       if (/\bc2pa\b|jumb|content\s+credentials/i.test(m[0])) hasC2pa = true
@@ -3833,10 +3904,22 @@ export function stripSvgProvenance(bytes: Uint8Array): {
   verifyScan: ProvenanceScanResult
 } {
   const original = new TextDecoder('utf-8', { fatal: false }).decode(bytes)
-  let cleaned = original
+  const metaRanges = findSvgMetadataRanges(original)
+  let withoutMeta = ''
+  let metaCursor = 0
+  for (const range of metaRanges) {
+    withoutMeta += original.slice(metaCursor, range.start)
+    const block = original.slice(range.start, range.end)
+    if (!(SVG_PROVENANCE_COMMENT_RE.test(block) || /<(?:c2pa:|x:xmpmeta|rdf:RDF)/i.test(block))) {
+      withoutMeta += block
+    }
+    metaCursor = range.end
+  }
+  withoutMeta += original.slice(metaCursor)
+  let cleaned = withoutMeta
     .replace(SVG_C2PA_BLOCK_RE, '')
-    .replace(SVG_METADATA_BLOCK_RE, (block) =>
-      SVG_PROVENANCE_COMMENT_RE.test(block) || /<(?:c2pa:|x:xmpmeta|rdf:RDF)/i.test(block) ? '' : block,
+    .replace(SVG_DESC_BLOCK_RE, (block) =>
+      SVG_PROVENANCE_COMMENT_RE.test(block) ? '' : block,
     )
     .replace(SVG_XMP_BLOCK_RE, '')
     .replace(SVG_RDF_BLOCK_RE, '')

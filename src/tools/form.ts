@@ -6,6 +6,7 @@ import { renderPageThumbs } from '../utils/pdfpolish-thumbs'
 import type { PageThumbs } from '../utils/pdfpolish-thumbs'
 import {
   PdfFormWorkerClient,
+  PdfFormWorkerError,
   type PdfFormFieldDescriptor,
   type PdfFormFieldValue,
 } from '../utils/pdf-form-worker'
@@ -153,13 +154,14 @@ export function mount({ root, locale }: ToolContext): () => void {
         : `${entries.length} Felder gefunden${loaded.skipped ? ` (${loaded.skipped} nicht unterstützt)` : ''}.`)
       flattenRow.hidden = false
       button.disabled = false
-    } catch {
+    } catch (error) {
       if (disposed || token !== operation) return
       parser?.terminate()
       parser = null
-      setStatus(status, english
-        ? 'Error: The form could not be read.'
-        : 'Fehler: Das Formular konnte nicht gelesen werden.', true)
+      const encrypted = error instanceof PdfFormWorkerError && error.code === 'encrypted'
+      setStatus(status, encrypted
+        ? (english ? 'Encrypted PDFs are not supported.' : 'Verschlüsselte PDFs werden nicht unterstützt.')
+        : (english ? 'Error: The form could not be read.' : 'Fehler: Das Formular konnte nicht gelesen werden.'), true)
     }
   })
 
@@ -196,10 +198,15 @@ export function mount({ root, locale }: ToolContext): () => void {
         description: `${fmtKB(blob.size)}${flatten.checked ? (english ? ' · flattened' : ' · fixiert') : ''}`,
       }])
       localizeDownloadButton(result, english)
-    } catch {
-      setStatus(status, english
-        ? 'Error: The form could not be saved.'
-        : 'Fehler: Das Formular konnte nicht gespeichert werden.', true)
+    } catch (error) {
+      const unsupported = error instanceof PdfFormWorkerError && error.code === 'unsupported-chars'
+      setStatus(status, unsupported
+        ? (english
+          ? 'Error: Standard PDF form fonts do not support some characters (e.g. emoji or Cyrillic).'
+          : 'Fehler: Standard-PDF-Formularschriftarten unterstützen einzelne Zeichen nicht (z. B. Emojis oder Kyrillisch).')
+        : (english
+          ? 'Error: The form could not be saved.'
+          : 'Fehler: Das Formular konnte nicht gespeichert werden.'), true)
     } finally {
       setBusy(root, button, false)
     }

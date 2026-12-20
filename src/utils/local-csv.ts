@@ -59,6 +59,7 @@ export interface LocalCsvParseOptions {
 export interface LocalCsvFile {
   readonly size: number
   stream(): ReadableStream<Uint8Array>
+  slice?: (start?: number, end?: number) => Blob
 }
 
 export type CsvFilterOp = 'contains' | '=' | '≠' | '<' | '≤' | '>' | '≥'
@@ -184,6 +185,15 @@ export async function parseLocalCsv(
  * and cancels the reader as soon as the visible operation is aborted.
  */
 export async function parseLocalCsvFile(file: LocalCsvFile, options: LocalCsvParseOptions = {}): Promise<LocalCsvTable> {
+  if (file && typeof file.slice === 'function' && Number.isSafeInteger(file.size) && file.size >= 2) {
+    const bom = new Uint8Array(await file.slice(0, 2).arrayBuffer())
+    if (bom[0] === 0xff && bom[1] === 0xfe) {
+      return parseLocalCsvFileWithEncoding(file, 'utf-16le', false, options)
+    }
+    if (bom[0] === 0xfe && bom[1] === 0xff) {
+      return parseLocalCsvFileWithEncoding(file, 'utf-16be', false, options)
+    }
+  }
   try {
     return await parseLocalCsvFileWithEncoding(file, 'utf-8', true, options)
   } catch (error) {
@@ -196,7 +206,7 @@ export async function parseLocalCsvFile(file: LocalCsvFile, options: LocalCsvPar
 
 async function parseLocalCsvFileWithEncoding(
   file: LocalCsvFile,
-  encoding: 'utf-8' | 'windows-1252',
+  encoding: 'utf-8' | 'windows-1252' | 'utf-16le' | 'utf-16be',
   fatal: boolean,
   options: LocalCsvParseOptions,
 ): Promise<LocalCsvTable> {
@@ -659,9 +669,16 @@ function escapedExportCell(value: string): string {
 
 function finiteNumber(value: string): number | null {
   const trimmed = value.trim()
-  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(trimmed)) return null
-  const number = Number(trimmed)
-  return Number.isFinite(number) ? number : null
+  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(trimmed)) {
+    const number = Number(trimmed)
+    return Number.isFinite(number) ? number : null
+  }
+  // Support German decimal format (e.g. "1.234,56" or "42,50").
+  if (/^[+-]?(?:\d{1,3}(?:\.\d{3})+,\d+|\d+,\d+)$/.test(trimmed)) {
+    const number = Number(trimmed.replace(/\./g, '').replace(',', '.'))
+    return Number.isFinite(number) ? number : null
+  }
+  return null
 }
 
 function delimiterCountsByRecord(source: string, delimiter: CsvDelimiter): number[] {
