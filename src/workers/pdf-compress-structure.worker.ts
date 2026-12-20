@@ -66,7 +66,8 @@ const encodeJpeg: PdfImageEncoder = async (source, level) => {
   ctx.fillRect(0, 0, width, height)
   let bitmap: ImageBitmap
   if (source.kind === 'jpeg') {
-    bitmap = await createImageBitmap(new Blob([source.data as BlobPart], { type: 'image/jpeg' }))
+    // PDF viewers ignore EXIF Orientation inside embedded DCTDecode JPEGs.
+    bitmap = await createImageBitmap(new Blob([source.data as BlobPart], { type: 'image/jpeg' }), { imageOrientation: 'none' })
   } else {
     const rgba = new Uint8ClampedArray(source.width * source.height * 4)
     for (let i = 0, p = 0; i < rgba.length; i += 4, p += source.channels) {

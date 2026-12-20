@@ -18,6 +18,7 @@ interface HeifDisplayTarget {
 interface HeifImage {
   get_width(): number
   get_height(): number
+  is_primary?(): boolean
   display(target: HeifDisplayTarget, callback: (result: HeifDisplayTarget | null) => void): void
   free?(): void
 }
@@ -74,7 +75,9 @@ export async function decodeHeicToImageData(bytes: ArrayBuffer): Promise<ImageDa
   const libheif = await loadLibHeif()
   const decoder = new libheif.HeifDecoder()
   const images = decoder.decode(new Uint8Array(bytes))
-  const image = images[0]
+  const image = images.find((entry) => {
+    try { return Boolean(entry.is_primary?.()) } catch { return false }
+  }) ?? images[0]
   if (!image) throw new Error('No HEIC image found.')
   try {
     const width = image.get_width()

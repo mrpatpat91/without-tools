@@ -108,10 +108,11 @@ async function decodeBitmap(request: ImageDecodeWorkerRequest, plan: ImageDecode
 }
 
 async function decodeResizedBitmap(blob: Blob, plan: ImageDecodePlan): Promise<ImageBitmap> {
-  const resize = {
+  const resize: ImageBitmapOptions = {
+    imageOrientation: 'from-image',
     resizeWidth: plan.width,
     resizeHeight: plan.height,
-    resizeQuality: 'high' as const,
+    resizeQuality: 'high',
   }
   // Use one bounded-result request. A failed large native decode is never
   // retried because a second attempt could repeat the browser codec's peak memory use.
@@ -119,19 +120,23 @@ async function decodeResizedBitmap(blob: Blob, plan: ImageDecodePlan): Promise<I
 }
 
 async function decodeHeicWasmBitmap(request: ImageDecodeWorkerRequest, plan: ImageDecodePlan | null): Promise<ImageBitmap> {
-  // Chromium/Firefox have no HEIC codec. The pinned single-thread libheif
+  // Chromium/Firefox have no HEIC codec. The vendored single-thread libheif
   // WASM decoder is loaded lazily only for this path; geometry was already
   // bounded by the trusted ispe header probe before decoding.
   if (!plan) throw new UnsafeAvifDimensionsError()
   const { decodeHeicToImageData } = await import('../utils/heic-wasm')
   const pixels = await decodeHeicToImageData(request.bytes)
-  if (!plan.wasDownscaled) {
+  // libheif applies irot/imir/clap during decode, so recompute the bounded
+  // resize plan from the actual decoded orientation/aspect ratio.
+  const decodedPlan = boundedImageDecodePlan(pixels.width, pixels.height, request.oversizePolicy)
+  if (!decodedPlan) throw new UnsafeAvifDimensionsError()
+  if (!decodedPlan.wasDownscaled) {
     if (!hasSafeImageDimensions(pixels.width, pixels.height)) throw new UnsafeAvifDimensionsError()
     return createImageBitmap(pixels)
   }
   return createImageBitmap(pixels, {
-    resizeWidth: plan.width,
-    resizeHeight: plan.height,
+    resizeWidth: decodedPlan.width,
+    resizeHeight: decodedPlan.height,
     resizeQuality: 'high',
   })
 }

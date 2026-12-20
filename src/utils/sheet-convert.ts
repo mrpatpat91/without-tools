@@ -213,7 +213,7 @@ export function exportWorksheet(
 
   if (outputFormat === 'xlsx' || outputFormat === 'ods' || outputFormat === 'xlsb') {
     const outBook = xlsx.utils.book_new()
-    const cleanSheet = xlsx.utils.aoa_to_sheet(aoa, { cellDates: true })
+    const cleanSheet = xlsx.utils.aoa_to_sheet(aoa, { cellDates: true, UTC: true })
     xlsx.utils.book_append_sheet(outBook, cleanSheet, sheetName.slice(0, 31) || 'Sheet1')
     const data = xlsx.write(outBook, { type: 'array', bookType: outputFormat }) as ArrayBuffer | Uint8Array
     return data instanceof Uint8Array ? data : new Uint8Array(data)
@@ -224,9 +224,9 @@ export function exportWorksheet(
     const rows = safeCsv
       ? aoa.map((r) => (Array.isArray(r) ? r.map(protectFormulaCell) : []))
       : aoa
-    const outSheet = xlsx.utils.aoa_to_sheet(rows, { cellDates: true })
+    const outSheet = xlsx.utils.aoa_to_sheet(rows, { cellDates: true, UTC: true })
     const text = xlsx.utils.sheet_to_csv(outSheet, { FS: sep, RS: '\n', blankrows: false })
-    return encoder.encode(text)
+    return encoder.encode(outputFormat === 'csv' ? '\uFEFF' + text : text)
   }
 
   if (outputFormat === 'json') {
@@ -368,6 +368,12 @@ function slug(value: string): string {
 }
 
 function decodeUtf8OrWin1252(bytes: Uint8Array): string {
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder('utf-16le').decode(bytes.subarray(2))
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return new TextDecoder('utf-16be').decode(bytes.subarray(2))
+  }
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
   } catch {

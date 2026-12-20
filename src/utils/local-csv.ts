@@ -160,13 +160,19 @@ export async function parseLocalCsv(
   checkCancelled(options.signal)
 
   let source: string
-  try {
-    source = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-  } catch {
-    if (options.fallbackEncoding === 'windows-1252') {
-      source = new TextDecoder('windows-1252').decode(bytes)
-    } else {
-      throw new LocalCsvError('encoding')
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    source = new TextDecoder('utf-16le').decode(bytes.subarray(2))
+  } else if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    source = new TextDecoder('utf-16be').decode(bytes.subarray(2))
+  } else {
+    try {
+      source = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    } catch {
+      if (options.fallbackEncoding === 'windows-1252') {
+        source = new TextDecoder('windows-1252').decode(bytes)
+      } else {
+        throw new LocalCsvError('encoding')
+      }
     }
   }
   return parseDecodedLocalCsv(source, bytes.byteLength, limits, options)
@@ -211,7 +217,7 @@ async function parseLocalCsvFileWithEncoding(
   options.signal?.addEventListener('abort', abortReader, { once: true })
 
   const consume = async (chunk: string): Promise<void> => {
-    if (firstChunk) {
+    if (firstChunk && chunk.length > 0) {
       firstChunk = false
       if (chunk.startsWith('\uFEFF')) chunk = chunk.slice(1)
     }

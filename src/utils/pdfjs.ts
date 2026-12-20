@@ -56,6 +56,11 @@ export function loadPdf(data: ArrayBuffer | Uint8Array, options: LoadPdfOptions 
       data: bytes,
       worker,
       isEvalSupported: false,
+      cMapUrl: '/vendor/pdfjs/cmaps/',
+      cMapPacked: true,
+      standardFontDataUrl: '/vendor/pdfjs/standard_fonts/',
+      wasmUrl: '/vendor/pdfjs/wasm/',
+      iccUrl: '/vendor/pdfjs/iccs/',
       ...(Number.isSafeInteger(options.maxImageSize) && (options.maxImageSize ?? 0) > 0
         ? { maxImageSize: options.maxImageSize }
         : {}),

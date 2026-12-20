@@ -75,14 +75,15 @@ export async function watermarkPdf(
   const opacity = Math.min(1, Math.max(0, options.opacity))
   for (let index = 0; index < pages.length; index += 1) {
     const page = pages[index]
+    const crop = page.getCropBox()
     const rotationAngle = page.getRotation().angle
     if (image) {
       const aspect = image.height / image.width
-      const layout = calculateCustomWatermarkLayout(page.getWidth(), page.getHeight(), 1, aspect, options.position, options.angle, options.sizePercent, rotationAngle, options.position === 'diagonal' ? 4 : 3)
-      page.drawImage(image, { x: layout.x, y: layout.y, width: layout.size, height: layout.size * aspect, opacity, rotate: degrees(layout.rotation) })
+      const layout = calculateCustomWatermarkLayout(crop.width, crop.height, 1, aspect, options.position, options.angle, options.sizePercent, rotationAngle, options.position === 'diagonal' ? 4 : 3)
+      page.drawImage(image, { x: crop.x + layout.x, y: crop.y + layout.y, width: layout.size, height: layout.size * aspect, opacity, rotate: degrees(layout.rotation) })
     } else if (font) {
-      const layout = calculateCustomWatermarkLayout(page.getWidth(), page.getHeight(), font.widthOfTextAtSize(options.text, 1), font.heightAtSize(1), options.position, options.angle, options.sizePercent, rotationAngle)
-      page.drawText(options.text, { x: layout.x, y: layout.y, size: layout.size, font, color: rgb(red, green, blue), opacity, rotate: degrees(layout.rotation) })
+      const layout = calculateCustomWatermarkLayout(crop.width, crop.height, font.widthOfTextAtSize(options.text, 1), font.heightAtSize(1), options.position, options.angle, options.sizePercent, rotationAngle)
+      page.drawText(options.text, { x: crop.x + layout.x, y: crop.y + layout.y, size: layout.size, font, color: rgb(red, green, blue), opacity, rotate: degrees(layout.rotation) })
     }
     onProgress?.(index + 1, pages.length)
   }

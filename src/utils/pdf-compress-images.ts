@@ -38,12 +38,21 @@ export async function reencodePdfImages(
   encode: PdfImageEncoder,
 ): Promise<{ bytes: Uint8Array; replaced: number }> {
   const doc = await PDFDocument.load(input, { updateMetadata: false })
+  const maskRefs = new Set<string>()
+  for (const [, object] of doc.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFRawStream) || !isImage(object.dict)) continue
+    for (const key of ['SMask', 'Mask']) {
+      const value = object.dict.get(N(key))
+      if (value instanceof PDFRef) maskRefs.add(value.toString())
+    }
+  }
   let replaced = 0
   for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
     if (!(object instanceof PDFRawStream) || !isImage(object.dict)) continue
+    if (maskRefs.has(ref.toString())) continue // never re-encode SMask/Mask as DeviceRGB
     const info = describeImage(object.dict)
     const original = object.getContents()
-    if (!info || original.byteLength < MIN_IMAGE_BYTES) continue
+    if (!info || info.channels !== 3 || original.byteLength < MIN_IMAGE_BYTES) continue
     let source: PdfImageSource | null = null
     try {
       if (info.filter === 'DCTDecode') {

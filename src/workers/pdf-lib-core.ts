@@ -21,7 +21,7 @@ import {
   normalisePageNumberStart,
 } from '../utils/pdf-numbers'
 import { PdfRangeError, parsePdfPageRanges, pdfPageIndicesInSourceOrder } from '../utils/pdf-ranges'
-import { calculatePdfWatermarkLayout } from '../utils/pdf-watermark'
+import { calculatePdfWatermarkLayout, normalizePageRotation, visualPointToPdf } from '../utils/pdf-watermark'
 import type {
   PdfExtractRequest,
   PdfExtractResult,
@@ -117,7 +117,7 @@ async function mergePdfs(
 
     if (mode === 'match-first' && !targetSize && sourcePageIndices.length > 0) {
       const firstPage = source.getPage(sourcePageIndices[0])
-      const { width, height } = firstPage.getSize()
+      const { width, height } = firstPage.getCropBox()
       const visualFirst = visualPageDimensions(width, height, firstPage.getRotation().angle)
       targetSize = resolveMergeTargetSize(mode, visualFirst)
     }
@@ -128,7 +128,8 @@ async function mergePdfs(
     } else {
       for (const pageIdx of sourcePageIndices) {
         const srcPage = source.getPage(pageIdx)
-        const { width, height } = srcPage.getSize()
+        const crop = srcPage.getCropBox()
+        const { width, height } = crop
         const rotAngle = srcPage.getRotation().angle
         const placement = computeNormalizedPlacement(width, height, rotAngle, targetSize)
         if (placement.alreadyMatches) {
@@ -136,7 +137,12 @@ async function mergePdfs(
           output.addPage(copied)
         } else {
           try {
-            const embedded = await output.embedPage(srcPage)
+            const embedded = await output.embedPage(srcPage, {
+              left: crop.x,
+              bottom: crop.y,
+              right: crop.x + crop.width,
+              top: crop.y + crop.height,
+            })
             const outPage = output.addPage([placement.targetWidth, placement.targetHeight])
             outPage.drawPage(embedded, {
               x: placement.x,
@@ -273,19 +279,25 @@ async function numberPdfPages(
     const label = formatPdfPageNumber(pageIndex, pages.length, firstNumber, style, locale)
     const textWidth = font.widthOfTextAtSize(label, PAGE_NUMBER_FONT_SIZE)
     const crop = page.getCropBox()
+    const rotation = normalizePageRotation(page.getRotation().angle)
+    const rotated = rotation === 90 || rotation === 270
+    const visualWidth = rotated ? crop.height : crop.width
+    const visualHeight = rotated ? crop.width : crop.height
     const placement = calculatePdfPageNumberPlacement(
-      crop.width,
-      crop.height,
+      visualWidth,
+      visualHeight,
       textWidth,
       PAGE_NUMBER_FONT_SIZE,
       position,
     )
+    const point = visualPointToPdf(placement.x, placement.y, crop.width, crop.height, rotation)
     page.drawText(label, {
-      x: crop.x + placement.x,
-      y: crop.y + placement.y,
+      x: crop.x + point.x,
+      y: crop.y + point.y,
       size: PAGE_NUMBER_FONT_SIZE,
       font,
       color: PAGE_NUMBER_COLOR,
+      rotate: degrees(rotation),
     })
     onProgress?.({ completed: pageIndex + 1, total: pages.length })
   }
@@ -322,17 +334,18 @@ async function watermarkPdf(
 
     for (let index = 0; index < pages.length; index += 1) {
       const page = pages[index]
+      const crop = page.getCropBox()
       const layout = calculatePdfWatermarkLayout(
-        page.getWidth(),
-        page.getHeight(),
+        crop.width,
+        crop.height,
         textWidthAtUnitSize,
         textHeightAtUnitSize,
         position,
         page.getRotation().angle,
       )
       page.drawText(text, {
-        x: layout.x,
-        y: layout.y,
+        x: crop.x + layout.x,
+        y: crop.y + layout.y,
         size: layout.fontSize,
         font,
         color: rgb(0, 0, 0),

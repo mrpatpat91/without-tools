@@ -716,8 +716,9 @@ function parsePptxToMarkdown(bytes: Uint8Array): { markdown: string; slides: num
   const out: string[] = []
   for (const num of slideNums) {
     const slideXml = decodeUtf8(parts[`ppt/slides/slide${num}.xml`]!)
+    const slideWithoutTables = slideXml.replace(/<a:tbl\b[^>]*>[\s\S]*?<\/a:tbl>/gi, '')
     const paras: string[] = []
-    for (const m of slideXml.matchAll(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/gi)) {
+    for (const m of slideWithoutTables.matchAll(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/gi)) {
       const txt = [...m[1].matchAll(/<a:t\b[^>]*>([\s\S]*?)<\/a:t>/gi)]
         .map((t) => decodeXmlEntities(t[1]))
         .join('')
@@ -949,9 +950,13 @@ export function htmlToMarkdown(html: string): string {
   const stripPattern = new RegExp(`<(?:script|${styleTag}|noscript|svg|head|iframe)\\b[^>]*>[\\s\\S]*?<\\/(?:script|${styleTag}|noscript|svg|head|iframe)>`, 'gi')
   let s = html.replace(/<!--[\s\S]*?-->/g, '').replace(stripPattern, '')
 
-  // Code blocks first
-  s = s.replace(/<pre\b[^>]*>\s*(?:<code\b[^>]*>)?([\s\S]*?)(?:<\/code>\s*)?<\/pre>/gi, (_, code: string) =>
-    `\n\n\`\`\`\n${decodeXmlEntities(code.replace(/<[^>]+>/g, '')).trim()}\n\`\`\`\n\n`)
+  // Extract <pre> blocks as placeholders so HTML stripping & final entity decoding never corrupt code.
+  const codePlaceholders: string[] = []
+  s = s.replace(/<pre\b[^>]*>\s*(?:<code\b[^>]*>)?([\s\S]*?)(?:<\/code>\s*)?<\/pre>/gi, (_, code: string) => {
+    const idx = codePlaceholders.length
+    codePlaceholders.push(`\n\n\`\`\`\n${decodeXmlEntities(code.replace(/<[^>]+>/g, '')).trim()}\n\`\`\`\n\n`)
+    return `\u0000CODE${idx}\u0000`
+  })
 
   // Tables
   s = s.replace(/<table\b[^>]*>([\s\S]*?)<\/table>/gi, (_, tbl: string) => {
@@ -959,7 +964,7 @@ export function htmlToMarkdown(html: string): string {
     for (const tr of tbl.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
       const cells: string[] = []
       for (const td of tr[1].matchAll(/<(?:td|th)\b[^>]*>([\s\S]*?)<\/(?:td|th)>/gi)) {
-        cells.push(decodeXmlEntities(td[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).replace(/\|/g, '\\|'))
+        cells.push(td[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|'))
       }
       if (cells.length) rows.push(cells)
     }
@@ -1008,6 +1013,7 @@ export function htmlToMarkdown(html: string): string {
   s = s.replace(/<[^>]+>/g, '')
 
   return decodeXmlEntities(s)
+    .replace(/\u0000CODE(\d+)\u0000/g, (_, idx: string) => codePlaceholders[Number(idx)] ?? '')
     .replace(/\r\n?/g, '\n')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n[ \t]+/g, '\n')
@@ -1168,6 +1174,12 @@ function decodeUtf8(bytes: Uint8Array): string {
 }
 
 function decodeUtf8OrLatin1(bytes: Uint8Array): string {
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder('utf-16le').decode(bytes.subarray(2))
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return new TextDecoder('utf-16be').decode(bytes.subarray(2))
+  }
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
   } catch {

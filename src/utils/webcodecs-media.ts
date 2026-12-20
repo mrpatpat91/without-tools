@@ -308,12 +308,14 @@ export function losslessCutWindow(samples: readonly Pick<Mp4BoxSample, 'cts' | '
   if (from < 0) from = samples.findIndex((sample) => sample.is_sync)
   if (from < 0) return null
   let to = samples.length
+  // Presentation order may differ (B-frames); stop only at a sync sample at/after `end`.
   for (let index = from + 1; index < samples.length; index += 1) {
-    if (sampleTime(samples[index]) >= end) {
+    if (samples[index].is_sync && sampleTime(samples[index]) >= end) {
       to = index
       break
     }
   }
+  while (to > from + 1 && sampleTime(samples[to - 1]) >= end) to -= 1
   // Presentation order may differ (B-frames); include every sample whose cts is < end.
   let maxEnd = 0
   for (let index = from; index < to; index += 1) {
@@ -704,14 +706,19 @@ export async function remuxMp4Lossless(file: File, options: { dropAudio: boolean
   const video = demuxed?.video
   if (!demuxed || !video?.samples.length || !video.description) return null
   const muxerVideoCodec = mp4MuxerVideoCodec(video.info.codec)
-  if (!muxerVideoCodec) return null
+  // mp4-muxer requires colorSpace for VP9 and hardcodes a stub av1C for AV1;
+  // fall back to re-encoding for those codecs so output is never corrupt.
+  if (!muxerVideoCodec || muxerVideoCodec === 'vp9' || muxerVideoCodec === 'av1') return null
   const start = options.start ?? 0
   const end = options.end ?? Number.POSITIVE_INFINITY
   const cut = losslessCutWindow(video.samples, start, end)
   if (!cut) return null
+  const videoSamples = video.samples.slice(cut.from, cut.to)
+  // mp4-muxer writes unsigned ctts v0; negative cts - dts wraps to ~2^32.
+  if (videoSamples.some((sample) => sample.cts < sample.dts)) return null
   const audioTrack = demuxed.audio
   const audioCodec = audioTrack ? mp4MuxerAudioCodec(audioTrack.info.codec) : null
-  const keepAudio = !options.dropAudio && audioTrack && audioCodec && audioTrack.info.audio
+  const keepAudio = !options.dropAudio && audioTrack && audioCodec && audioTrack.info.audio && Boolean(audioTrack.description?.byteLength)
   const width = video.info.video?.width ?? video.info.track_width ?? 0
   const height = video.info.video?.height ?? video.info.track_height ?? 0
   if (!width || !height) return null
@@ -724,26 +731,28 @@ export async function remuxMp4Lossless(file: File, options: { dropAudio: boolean
       ? { codec: audioCodec, numberOfChannels: audioTrack.info.audio.channel_count, sampleRate: audioTrack.info.audio.sample_rate }
       : undefined,
     fastStart: 'in-memory',
-    firstTimestampBehavior: 'offset',
+    firstTimestampBehavior: 'cross-track-offset',
   })
-  const cutStartUs = cut.actualStart * MICROSECONDS
+  const minDtsUs = (videoSamples[0].dts * MICROSECONDS) / videoSamples[0].timescale
+  const cutStartUs = Math.min(cut.actualStart * MICROSECONDS, minDtsUs)
   const videoMeta: EncodedVideoChunkMetadata = {
     decoderConfig: { codec: video.info.codec, codedWidth: width, codedHeight: height, description: video.description },
   }
-  const videoSamples = video.samples.slice(cut.from, cut.to)
   // Muxers want decode order with composition offsets.
   let index = 0
   for (const sample of videoSamples) {
     if (options.signal?.aborted) throw abortError()
     const dts = (sample.dts * MICROSECONDS) / sample.timescale - cutStartUs
     const cts = (sample.cts * MICROSECONDS) / sample.timescale - cutStartUs
+    const roundedCts = Math.round(cts)
+    const roundedOffset = Math.max(0, Math.round(cts - dts))
     muxer.addVideoChunkRaw(
       sample.data,
       sample.is_sync ? 'key' : 'delta',
-      Math.max(0, Math.round(cts)),
+      roundedCts,
       Math.round((sample.duration * MICROSECONDS) / sample.timescale),
       index === 0 ? videoMeta : undefined,
-      Math.round(cts - dts),
+      roundedOffset,
     )
     index += 1
     if (index % 200 === 0) options.onProgress?.(index / videoSamples.length * 0.9, index)
@@ -803,8 +812,8 @@ async function prepareAudio(track: DemuxedTrack, container: WebCodecsContainer, 
   const audioInfo = track.info.audio
   if (!audioInfo) return null
   const sourceCodec = mp4MuxerAudioCodec(track.info.codec)
-  // MP4 output with AAC/Opus source: copy packets losslessly (no AudioEncoder needed).
-  if (container === '.mp4' && sourceCodec) {
+  // MP4 output with AAC/Opus source: copy packets losslessly (no AudioEncoder needed) when description is present.
+  if (container === '.mp4' && sourceCodec && track.description?.byteLength) {
     const chunks: PendingAudioChunk[] = []
     for (const sample of track.samples) {
       const time = sampleTime(sample)
@@ -1050,21 +1059,29 @@ interface AnyMuxer {
 async function createMuxer(choice: VideoEncoderChoice, width: number, height: number, frameRate: number, audio: PreparedAudio | null): Promise<AnyMuxer> {
   if (choice.container === '.mp4') {
     const { Muxer, ArrayBufferTarget } = await import('mp4-muxer')
+    // Omit rounded frameRate so mp4-muxer keeps its 57600 Hz timescale (accurate for 29.97/23.976/VFR).
     return new Muxer({
       target: new ArrayBufferTarget(),
-      video: { codec: choice.muxerCodec as 'avc' | 'vp9' | 'av1', width, height, frameRate: Math.round(frameRate) },
+      video: { codec: choice.muxerCodec as 'avc' | 'vp9' | 'av1', width, height },
       audio: audio ? { codec: audio.codec, numberOfChannels: audio.numberOfChannels, sampleRate: audio.sampleRate } : undefined,
       fastStart: 'in-memory',
-      firstTimestampBehavior: 'offset',
+      firstTimestampBehavior: 'cross-track-offset',
     }) as unknown as AnyMuxer
   }
   const { Muxer, ArrayBufferTarget } = await import('webm-muxer')
-  return new Muxer({
+  const rawMuxer = new Muxer({
     target: new ArrayBufferTarget(),
     video: { codec: choice.muxerCodec, width, height, frameRate: Math.round(frameRate) },
     audio: audio ? { codec: 'A_OPUS', numberOfChannels: audio.numberOfChannels, sampleRate: audio.sampleRate } : undefined,
     firstTimestampBehavior: 'offset',
-  }) as unknown as AnyMuxer
+  })
+  return {
+    target: rawMuxer.target,
+    addVideoChunk: (chunk, meta) => rawMuxer.addVideoChunk(chunk, meta),
+    // webm-muxer takes 4 args (data, type, timestamp, meta) — passing duration as arg 4 throws TypeError.
+    addAudioChunkRaw: (data, type, timestamp, _duration, meta) => rawMuxer.addAudioChunkRaw(data, type, timestamp, meta),
+    finalize: () => rawMuxer.finalize(),
+  }
 }
 
 function videoDecoderConfig(track: DemuxedTrack): VideoDecoderConfig {

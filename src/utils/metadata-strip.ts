@@ -45,16 +45,15 @@ function concat(parts: Uint8Array[]): Uint8Array {
   return out
 }
 
-function readOrientation(seg: Uint8Array): number {
-  // seg = payload after the segment length, starting with "Exif\0\0"
-  if (seg.length < 14 || ascii(seg, 0, 4) !== 'Exif') return 1
-  const t = 6
-  const le = seg[t] === 0x49
+function readTiffOrientation(seg: Uint8Array, t: number): number {
+  if (seg.length < t + 8) return 1
+  const le = seg[t] === 0x49 && seg[t + 1] === 0x49
+  const be = seg[t] === 0x4d && seg[t + 1] === 0x4d
+  if (!le && !be) return 1
   const u16 = (o: number) => (le ? seg[t + o] | (seg[t + o + 1] << 8) : (seg[t + o] << 8) | seg[t + o + 1])
   const u32 = (o: number) => (le
-    ? (seg[t + o] | (seg[t + o + 1] << 8) | (seg[t + o + 2] << 16) | (seg[t + o + 3] << 24)) >>> 0
+    ? (seg[t + o] | (seg[t + o + 1] << 8) | (seg[t + o + 2] << 16) | seg[t + o + 3] << 24) >>> 0
     : ((seg[t + o] << 24) | (seg[t + o + 1] << 16) | (seg[t + o + 2] << 8) | seg[t + o + 3]) >>> 0)
-  if (t + 8 > seg.length) return 1
   const ifd = u32(4)
   if (ifd + 2 > seg.length - t) return 1
   const n = u16(ifd)
@@ -67,6 +66,12 @@ function readOrientation(seg: Uint8Array): number {
     }
   }
   return 1
+}
+
+function readOrientation(seg: Uint8Array): number {
+  // seg = payload after the segment length, starting with "Exif\0\0"
+  if (seg.length < 14 || ascii(seg, 0, 4) !== 'Exif') return 1
+  return readTiffOrientation(seg, 6)
 }
 
 /** Minimal big-endian EXIF APP1 holding only Orientation. */
@@ -103,10 +108,16 @@ function stripJpeg(b: Uint8Array): { bytes: Uint8Array; orientation: number } | 
     const payload = b.subarray(i + 4, end)
     let keep = true
     if (marker === 0xe1) {
-      if (ascii(payload, 0, 4) === 'Exif') orientation = readOrientation(payload)
+      if (ascii(payload, 0, 4) === 'Exif') {
+        const found = readOrientation(payload)
+        if (found !== 1) orientation = found
+      }
       keep = false
     } else if (marker === 0xe2) {
       keep = ascii(payload, 0, 11) === 'ICC_PROFILE'
+    } else if (marker === 0xee) {
+      // Preserve Adobe APP14 marker (ColorTransform for CMYK/YCCK/RGB JPEGs).
+      keep = true
     } else if ((marker >= 0xe3 && marker <= 0xef) || marker === 0xfe) {
       keep = false
     }
@@ -134,6 +145,8 @@ function stripPng(b: Uint8Array): { bytes: Uint8Array; orientation: number } | n
     const type = ascii(b, i + 4, i + 8)
     const end = i + 12 + len
     if (end > b.length) return null
+    // Returning null when Orientation != 1 lets exif.ts re-encode upright cleanly.
+    if (type === 'eXIf' && readTiffOrientation(b.subarray(i + 8, i + 8 + len), 0) !== 1) return null
     if (!PNG_DROP.has(type)) parts.push(b.subarray(i, end))
     i = end
     if (type === 'IEND') { sawEnd = true; break }
@@ -150,7 +163,14 @@ function stripWebp(b: Uint8Array): { bytes: Uint8Array; orientation: number } | 
     const len = (b[i + 4] | (b[i + 5] << 8) | (b[i + 6] << 16) | (b[i + 7] << 24)) >>> 0
     const end = Math.min(i + 8 + len + (len & 1), b.length)
     if (i + 8 + len > b.length) return null
-    if (type === 'EXIF' || type === 'XMP ' || type === 'C2PA' || type === 'JUMB') { i = end; continue }
+    if (type === 'EXIF') {
+      const payload = b.subarray(i + 8, i + 8 + len)
+      const orient = ascii(payload, 0, 4) === 'Exif' ? readOrientation(payload) : readTiffOrientation(payload, 0)
+      if (orient !== 1) return null
+      i = end
+      continue
+    }
+    if (type === 'XMP ' || type === 'C2PA' || type === 'JUMB') { i = end; continue }
     let chunk = b.subarray(i, end)
     if (type === 'VP8X') {
       chunk = chunk.slice()

@@ -12,6 +12,7 @@ await createIcons()
 await copyQpdfNotices()
 await copyIccNotices()
 await copyCvNotices()
+await copyPdfJsAssets()
 if (await catalogToolIsReady('ocr')) await copyTesseractAssets()
 if (await catalogToolIsReady('upscale')) await copyUpscaleAssets()
 if (await catalogToolIsWebReady('background')) await copyPersonBackgroundAssets()
@@ -306,6 +307,30 @@ function fillThickLine(pixels, size, x1, y1, x2, y2, width, rgb) {
       if ((x - nearestX) ** 2 + (y - nearestY) ** 2 <= radius ** 2) {
         fillRect(pixels, size, x, y, 1, 1, rgb)
       }
+    }
+  }
+}
+
+async function copyPdfJsAssets() {
+  const sourceRoot = join(projectRoot, 'node_modules', 'pdfjs-dist')
+  const targetRoot = join(publicDir, 'vendor', 'pdfjs')
+  for (const dirName of ['cmaps', 'standard_fonts', 'iccs']) {
+    const srcDir = join(sourceRoot, dirName)
+    const entries = await readdir(srcDir)
+    for (const entry of entries) {
+      const src = join(srcDir, entry)
+      if ((await stat(src)).isFile()) {
+        await copyFileIfChanged(src, join(targetRoot, dirName, entry))
+      }
+    }
+  }
+  const wasmDir = join(sourceRoot, 'wasm')
+  for (const entry of await readdir(wasmDir)) {
+    // Ship real WASM decoders + licenses only (skip unused 462 KB JS fallback).
+    if (entry.endsWith('_nowasm_fallback.js')) continue
+    const src = join(wasmDir, entry)
+    if ((await stat(src)).isFile()) {
+      await copyFileIfChanged(src, join(targetRoot, 'wasm', entry))
     }
   }
 }

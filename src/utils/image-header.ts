@@ -48,7 +48,8 @@ function bmpDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
 
 function jpegDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
   let offset = 2
-  while (offset + 8 < bytes.length) {
+  let swapAxes = false
+  while (offset + 4 < bytes.length) {
     while (offset < bytes.length && bytes[offset] !== 0xff) offset += 1
     while (offset < bytes.length && bytes[offset] === 0xff) offset += 1
     if (offset >= bytes.length) return null
@@ -58,13 +59,42 @@ function jpegDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
     if (offset + 2 > bytes.length) return null
     const segmentLength = readUint16Be(bytes, offset)
     if (segmentLength < 2 || offset + segmentLength > bytes.length) return null
+    if (marker === 0xe1 && segmentLength >= 16 && asciiEquals(bytes, offset + 2, 'Exif\0\0')) {
+      const orientation = readExifOrientation(bytes, offset + 8, offset + segmentLength)
+      if (orientation >= 5 && orientation <= 8) swapAxes = true
+    }
     if (isStartOfFrame(marker) && segmentLength >= 7) {
-      return positiveDimensions(readUint16Be(bytes, offset + 5), readUint16Be(bytes, offset + 3))
+      const w = readUint16Be(bytes, offset + 5)
+      const h = readUint16Be(bytes, offset + 3)
+      return swapAxes ? positiveDimensions(h, w) : positiveDimensions(w, h)
     }
     if (marker === 0xda) return null
     offset += segmentLength
   }
   return null
+}
+
+function readExifOrientation(bytes: Uint8Array, tiffStart: number, limit: number): number {
+  if (tiffStart + 8 > limit) return 1
+  const le = bytes[tiffStart] === 0x49 && bytes[tiffStart + 1] === 0x49
+  const be = bytes[tiffStart] === 0x4d && bytes[tiffStart + 1] === 0x4d
+  if (!le && !be) return 1
+  const u16 = (o: number) => (le ? bytes[tiffStart + o] | (bytes[tiffStart + o + 1] << 8) : (bytes[tiffStart + o] << 8) | bytes[tiffStart + o + 1])
+  const u32 = (o: number) => (le
+    ? (bytes[tiffStart + o] | (bytes[tiffStart + o + 1] << 8) | (bytes[tiffStart + o + 2] << 16) | (bytes[tiffStart + o + 3] << 24)) >>> 0
+    : ((bytes[tiffStart + o] << 24) | (bytes[tiffStart + o + 1] << 16) | (bytes[tiffStart + o + 2] << 8) | bytes[tiffStart + o + 3]) >>> 0)
+  const ifd = u32(4)
+  if (tiffStart + ifd + 2 > limit) return 1
+  const count = u16(ifd)
+  for (let i = 0; i < count; i += 1) {
+    const entry = ifd + 2 + i * 12
+    if (tiffStart + entry + 12 > limit) return 1
+    if (u16(entry) === 0x0112) {
+      const value = u16(entry + 8)
+      return value >= 1 && value <= 8 ? value : 1
+    }
+  }
+  return 1
 }
 
 function webpDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
@@ -86,7 +116,17 @@ function webpDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
 function ispeDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
   const scanLimit = Math.min(bytes.length - 16, 8 * 1024 * 1024)
   let largest: ImageHeaderDimensions | null = null
+  let swapAxes = false
   for (let typeOffset = 4; typeOffset <= scanLimit; typeOffset += 1) {
+    if (asciiEquals(bytes, typeOffset, 'irot')) {
+      const boxOffset = typeOffset - 4
+      const boxSize = readUint32Be(bytes, boxOffset)
+      if (boxSize === 9 && boxOffset + 9 <= bytes.length && bytes[typeOffset + 4] <= 3) {
+        const angle = bytes[typeOffset + 4] & 0x03
+        if (angle === 1 || angle === 3) swapAxes = true
+      }
+      continue
+    }
     if (!asciiEquals(bytes, typeOffset, 'ispe')) continue
     const boxOffset = typeOffset - 4
     const boxSize = readUint32Be(bytes, boxOffset)
@@ -95,6 +135,7 @@ function ispeDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
     if (!dimensions) continue
     if (!largest || compareDimensionEnvelope(dimensions, largest) > 0) largest = dimensions
   }
+  if (largest && swapAxes) return { width: largest.height, height: largest.width }
   return largest
 }
 

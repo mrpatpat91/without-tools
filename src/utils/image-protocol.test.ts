@@ -45,6 +45,7 @@ describe('bounded image decode planning', () => {
       worker.indexOf('function isImageDecodeRequest'),
     )
     expect(resizedPath).toContain('createImageBitmap(blob, resize)')
+    expect(resizedPath).toContain("imageOrientation: 'from-image'")
     expect(resizedPath).not.toMatch(/createImageBitmap\(blob\)\s*$/mu)
     expect(resizedPath).not.toContain('decodeAvif')
   })

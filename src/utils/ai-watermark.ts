@@ -3862,6 +3862,9 @@ export async function stripPdfProvenance(bytes: Uint8Array): Promise<Uint8Array>
     updateMetadata: false,
     ignoreEncryption: true,
   })
+  if (pdfDoc.isEncrypted) {
+    throw new Error('Encrypted PDF cannot be safely stripped without decrypting it first.')
+  }
 
   const deleteDictEntryAndRef = (
     dict: { get(k: unknown): unknown; delete(k: unknown): boolean },
@@ -3896,6 +3899,14 @@ export async function stripPdfProvenance(bytes: Uint8Array): Promise<Uint8Array>
     deleteDictEntryAndRef(page.node, 'PieceInfo')
   }
 
+  // Collect AcroForm XFA refs so we never delete interactive XML form payloads.
+  const xfaRefs = new Set<string>()
+  const acroForm = pdfDoc.catalog.get(PDFName.of('AcroForm'))
+  const acroDict = acroForm instanceof PDFDict ? acroForm : (acroForm instanceof PDFRef ? pdfDoc.context.lookup(acroForm) : undefined)
+  if (acroDict instanceof PDFDict) {
+    const xfa = acroDict.get(PDFName.of('XFA'))
+    if (xfa instanceof PDFRef) xfaRefs.add(xfa.toString())
+  }
   // 4. Purge any remaining orphaned /Type /Metadata or /Subtype /XML streams and any XObject/dict /Metadata or /PieceInfo links
   const metadataRefsToDelete: Array<Parameters<typeof pdfDoc.context.delete>[0]> = []
   for (const [ref, obj] of pdfDoc.context.enumerateIndirectObjects()) {
@@ -3904,7 +3915,7 @@ export async function stripPdfProvenance(bytes: Uint8Array): Promise<Uint8Array>
       const subtypeVal = obj.dict.get(PDFName.of('Subtype'))
       if (
         typeVal === PDFName.of('Metadata') ||
-        subtypeVal === PDFName.of('XML')
+        (subtypeVal === PDFName.of('XML') && !xfaRefs.has(ref.toString()))
       ) {
         metadataRefsToDelete.push(ref)
       } else {

@@ -265,7 +265,14 @@ export function extractConversationsJsonBytes(bytes: Uint8Array, fileName: strin
   const isZip = bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04
   if (!isZip && !lower.endsWith('.zip')) return bytes
 
-  const entries = unzipSync(bytes)
+  const entries = unzipSync(bytes, {
+    filter: (file) => {
+      const n = file.name.toLowerCase()
+      if (n.includes('__macosx')) return false
+      if (!n.endsWith('.json')) return false
+      return file.originalSize <= 250 * 1024 * 1024
+    },
+  })
   const keys = Object.keys(entries)
   const match =
     keys.find((k) => /(?:^|\/)conversations\.json$/i.test(k)) ??
@@ -279,7 +286,7 @@ export function extractConversationsJsonBytes(bytes: Uint8Array, fileName: strin
 export function parseAiChatExport(rawInput: string | Uint8Array, fileName = 'conversations.json'): ParsedChatExport {
   const bytes =
     typeof rawInput === 'string' ? new TextEncoder().encode(rawInput) : extractConversationsJsonBytes(rawInput, fileName)
-  const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes)
+  const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes).replace(/^\uFEFF/, '')
   const parsed: unknown = JSON.parse(text)
 
   const list = Array.isArray(parsed)

@@ -293,6 +293,7 @@ export function mount({ root, locale, route }: ToolContext): () => void {
         let canvas: HTMLCanvasElement | null = null
         try {
           canvas = toCanvas(image, OCR_IMAGE_WIDTH)
+          fillJpegBackground(canvas)
           const result = await runOcrWorkerJob(worker.recognize(canvas, {}, { blocks: true }), controller.signal)
           throwIfCurrentOcrStopped(currentOperation, controller.signal, source)
           recognised.append(result.data.text)

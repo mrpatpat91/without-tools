@@ -787,7 +787,12 @@ function normalizeMaxSeconds(value: number | undefined): number {
 }
 
 function validateBrowserVoiceMetadata(metadata: VoiceMediaMetadata, maxSeconds = VOICE_MAX_SECONDS): void {
-  if (!Number.isFinite(metadata.duration) || metadata.duration <= 0 || metadata.duration > normalizeMaxSeconds(maxSeconds)) {
+  // Chromium MediaRecorder WebM/Opus and ADTS .aac report duration === Infinity;
+  // allow unknown duration through to decodeAudioData, which is still strictly
+  // bounded by byte size, timeout, and post-decode duration checks.
+  if (metadata.duration === Number.POSITIVE_INFINITY) {
+    // checked after decoding
+  } else if (!Number.isFinite(metadata.duration) || metadata.duration <= 0 || metadata.duration > normalizeMaxSeconds(maxSeconds)) {
     throw new VoiceInputError('duration-limit')
   }
   if (metadata.numberOfChannels !== undefined

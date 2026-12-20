@@ -122,13 +122,15 @@ export function mount(context: ToolContext): () => void {
       return {
         blob: rendered.blob,
         name: replaceExtension(file.name, english ? `-compressed${rendered.extension}` : `-komprimiert${rendered.extension}`),
-        description: `${fmtKB(file.size)} → ${reached ? (english ? 'target reached' : 'Ziel erreicht') : (english ? 'target not reached' : 'Ziel nicht erreicht')} (${fmtDecimalMB(plan.targetBytes)}) · ${audioSummary(rendered.sourceAudioPresent, english)} · ${engineSummary(rendered, english)}`,
+        description: `${fmtKB(file.size)} → ${reached ? (english ? 'target reached' : 'Ziel erreicht') : (english ? 'target not reached' : 'Ziel nicht erreicht')} (${fmtDecimalMB(plan.targetBytes)}) · ${audioSummary(rendered.sourceAudioPresent, rendered.includesAudio, english)} · ${engineSummary(rendered, english)}`,
         verification: { kind: 'video', options: { width: rendered.width, height: rendered.height, expectedDuration: rendered.duration, audio: rendered.includesAudio } },
       }
     },
   })
 }
 
-function audioSummary(retained: boolean, english: boolean): string {
-  return retained ? (english ? 'audio retained' : 'Audio beibehalten') : (english ? 'source has no audio track' : 'Quelle hat keine Tonspur')
+function audioSummary(sourcePresent: boolean, retained: boolean, english: boolean): string {
+  if (retained) return english ? 'audio retained' : 'Audio beibehalten'
+  if (sourcePresent) return english ? 'audio could not be copied locally' : 'Tonspur konnte lokal nicht übernommen werden'
+  return english ? 'source has no audio track' : 'Quelle hat keine Tonspur'
 }

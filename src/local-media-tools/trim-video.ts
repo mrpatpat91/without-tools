@@ -277,7 +277,7 @@ export function mount(context: ToolContext): () => void {
       return {
         blob: rendered.blob,
         name: replaceExtension(file.name, english ? `-trimmed${rendered.extension}` : `-zugeschnitten${rendered.extension}`),
-        description: `${english ? 'range verified against decoded timestamps' : 'Bereich gegen dekodierte Zeitstempel geprüft'} · ${audioSummary(rendered.sourceAudioPresent, english)} · ${engineSummary(rendered, english)}${fallbackNote}`,
+        description: `${english ? 'range verified against decoded timestamps' : 'Bereich gegen dekodierte Zeitstempel geprüft'} · ${audioSummary(rendered.sourceAudioPresent, rendered.includesAudio, english)} · ${engineSummary(rendered, english)}${fallbackNote}`,
         verification: { kind: 'video', options: { width: rendered.width, height: rendered.height, expectedDuration: rendered.duration, audio: rendered.includesAudio } },
       }
     },
@@ -290,6 +290,8 @@ export function mount(context: ToolContext): () => void {
   }
 }
 
-function audioSummary(retained: boolean, english: boolean): string {
-  return retained ? (english ? 'audio retained' : 'Audio beibehalten') : (english ? 'source has no audio track' : 'Quelle hat keine Tonspur')
+function audioSummary(sourcePresent: boolean, retained: boolean, english: boolean): string {
+  if (retained) return english ? 'audio retained' : 'Audio beibehalten'
+  if (sourcePresent) return english ? 'audio could not be copied locally' : 'Tonspur konnte lokal nicht übernommen werden'
+  return english ? 'source has no audio track' : 'Quelle hat keine Tonspur'
 }
