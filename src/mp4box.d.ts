@@ -19,6 +19,7 @@ declare module 'mp4box' {
     tracks: Mp4BoxTrackInfo[]
     videoTracks: Mp4BoxTrackInfo[]
     audioTracks: Mp4BoxTrackInfo[]
+    otherTracks?: Mp4BoxTrackInfo[]
   }
 
   export interface Mp4BoxSample {

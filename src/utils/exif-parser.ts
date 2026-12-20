@@ -14,10 +14,35 @@ const parseOptions = {
 const MAX_TEXT_LENGTH = 512
 const MAX_ARRAY_VALUES = 32
 
+function normalizeExifrInput(bytes: ArrayBuffer): ArrayBuffer {
+  const view = new Uint8Array(bytes)
+  // exifr 7.1.3 rejects modern iPhone HDR HEIF containers whose ftyp brand is
+  // heix/hevc/hevx/mif1/msf1/miaf without 'heic'. Copy just the ftyp brand slot
+  // as 'heic' so exifr reads the standard Exif box.
+  if (view.byteLength >= 16 && view[4] === 0x66 && view[5] === 0x74 && view[6] === 0x79 && view[7] === 0x70) {
+    const ftypSize = ((view[0] << 24) | (view[1] << 16) | (view[2] << 8) | view[3]) >>> 0
+    if (ftypSize >= 16 && ftypSize <= view.byteLength && ftypSize <= 256) {
+      const ascii = (o: number) => String.fromCharCode(view[o], view[o + 1], view[o + 2], view[o + 3])
+      const brands: string[] = [ascii(8)]
+      for (let off = 16; off + 4 <= ftypSize; off += 4) brands.push(ascii(off))
+      const hasNative = brands.includes('heic') || brands.includes('avif') || brands.includes('avis')
+      const isHeif = brands.some((b) => b === 'heix' || b === 'hevc' || b === 'hevx' || b === 'mif1' || b === 'msf1' || b === 'miaf')
+      if (!hasNative && isHeif) {
+        const copy = bytes.slice(0)
+        const out = new Uint8Array(copy)
+        out[8] = 0x68; out[9] = 0x65; out[10] = 0x69; out[11] = 0x63 // 'heic'
+        return copy
+      }
+    }
+  }
+  return bytes
+}
+
 export async function parseExifSummary(bytes: ArrayBuffer): Promise<ExifSummary> {
+  const normalized = normalizeExifrInput(bytes)
   const [parsed, gps] = await Promise.all([
-    exifr.parse(bytes, parseOptions),
-    exifr.gps(bytes).catch(() => undefined),
+    exifr.parse(normalized, parseOptions),
+    exifr.gps(normalized).catch(() => undefined),
   ])
   const tags = isRecord(parsed) ? parsed : {}
   const make = firstText(tags, ['Make'])

@@ -134,7 +134,7 @@ export function normalizeFloatChannels(
   for (const data of channels) {
     for (let i = 0; i < data.length; i += 1) {
       const abs = Math.abs(data[i])
-      if (abs > peak) peak = abs
+      if (Number.isFinite(abs) && abs > peak) peak = abs
     }
   }
   if (peak <= 0) return { peak: 0, normalized: false }
@@ -462,6 +462,9 @@ export async function extractLosslessMp4Audio(
   const demuxed = await demuxMp4(file, signal).catch(() => null)
   if (!demuxed) return null
   if (!demuxed.info.audioTracks.length || !demuxed.audio?.samples.length) {
+    // mp4box classifies ALAC-in-MOV under otherTracks instead of audioTracks.
+    const hasOtherAudio = (demuxed.info.otherTracks ?? []).some((t) => /^(?:alac|flac|lpcm|sowt|twos|mp4a|opus|ac-3|ec-3)/i.test(t.codec ?? ''))
+    if (hasOtherAudio) return null
     throw new MissingAudioTrackError()
   }
   const track = demuxed.audio

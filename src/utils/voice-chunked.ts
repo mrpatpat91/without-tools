@@ -198,8 +198,10 @@ export function formatSrt(segments: readonly VoiceTranscriptSegment[]): string {
   for (const segment of segments) {
     const text = segment.text.trim()
     if (!text) continue
-    const start = formatSubtitleTimestamp(segment.startMs, ',')
-    const end = formatSubtitleTimestamp(Math.max(segment.endMs, segment.startMs + 200), ',')
+    const startMs = Number.isFinite(segment.startMs) ? Math.max(0, segment.startMs) : 0
+    const endMs = Number.isFinite(segment.endMs) ? Math.max(segment.endMs, startMs + 200) : startMs + 200
+    const start = formatSubtitleTimestamp(startMs, ',')
+    const end = formatSubtitleTimestamp(endMs, ',')
     lines.push(`${cue}\n${start} --> ${end}\n${text}`)
     cue += 1
   }
@@ -211,8 +213,10 @@ export function formatVtt(segments: readonly VoiceTranscriptSegment[]): string {
   for (const segment of segments) {
     const text = segment.text.trim()
     if (!text) continue
-    const start = formatSubtitleTimestamp(segment.startMs, '.')
-    const end = formatSubtitleTimestamp(Math.max(segment.endMs, segment.startMs + 200), '.')
+    const startMs = Number.isFinite(segment.startMs) ? Math.max(0, segment.startMs) : 0
+    const endMs = Number.isFinite(segment.endMs) ? Math.max(segment.endMs, startMs + 200) : startMs + 200
+    const start = formatSubtitleTimestamp(startMs, '.')
+    const end = formatSubtitleTimestamp(endMs, '.')
     lines.push(`${start} --> ${end}\n${text}`)
   }
   return lines.length > 1 ? `${lines.join('\n\n')}\n` : ''

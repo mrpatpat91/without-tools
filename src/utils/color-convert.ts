@@ -173,13 +173,13 @@ export function parseColor(input: string): RgbColor | null {
   const s = input.trim().toLowerCase()
   if (!s) return null
 
-  // HEX: #rgb or #rrggbb
-  const hexMatch = s.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/)
+  // HEX: #rgb, #rgba, #rrggbb or #rrggbbaa
+  const hexMatch = s.match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)
   if (hexMatch) {
     const raw = hexMatch[1]
-    const full = raw.length === 3
+    const full = raw.length === 3 || raw.length === 4
       ? raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2]
-      : raw
+      : raw.slice(0, 6)
     return {
       r: parseInt(full.slice(0, 2), 16),
       g: parseInt(full.slice(2, 4), 16),

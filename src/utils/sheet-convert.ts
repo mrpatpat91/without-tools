@@ -112,6 +112,7 @@ export function parseSheetBytes(bytes: Uint8Array, fileName: string): ParsedShee
         type: 'array',
         dense: true,
         cellDates: true,
+        UTC: true,
         cellFormula: false,
         cellHTML: false,
       })
@@ -120,6 +121,7 @@ export function parseSheetBytes(bytes: Uint8Array, fileName: string): ParsedShee
         type: 'array',
         dense: true,
         cellDates: true,
+        UTC: true,
         cellFormula: false,
         cellHTML: false,
       })
@@ -147,7 +149,9 @@ export function parseSheetBytes(bytes: Uint8Array, fileName: string): ParsedShee
       const opts: xlsx.ParsingOptions = {
         type: 'string',
         dense: true,
+        raw: true,
         cellDates: true,
+        UTC: true,
         cellFormula: false,
         cellHTML: false,
         FS: detectedFs,
@@ -319,10 +323,21 @@ function protectFormulaCell(value: unknown): unknown {
 
 function detectCsvDelimiter(text: string): string {
   const sample = text.split(/\r?\n/, 5).filter((line) => line.trim().length > 0).join('\n')
-  const count = (ch: string) => sample.split(ch).length - 1
-  const semi = count(';')
-  const comma = count(',')
-  const tab = count('\t')
+  let semi = 0
+  let comma = 0
+  let tab = 0
+  let inQuotes = false
+  for (let i = 0; i < sample.length; i += 1) {
+    const ch = sample[i]
+    if (ch === '"') {
+      if (inQuotes && sample[i + 1] === '"') i += 1
+      else inQuotes = !inQuotes
+    } else if (!inQuotes) {
+      if (ch === ';') semi += 1
+      else if (ch === ',') comma += 1
+      else if (ch === '\t') tab += 1
+    }
+  }
   if (semi > comma && semi >= tab) return ';'
   if (tab > comma && tab > semi) return '\t'
   return ','
@@ -341,12 +356,17 @@ function escapeHtml(value: string): string {
 }
 
 function deduplicateHeaders(raw: string[]): string[] {
-  const seen = new Map<string, number>()
+  const used = new Set<string>()
   return raw.map((name) => {
-    const clean = name.trim() || 'column'
-    const count = (seen.get(clean) ?? 0) + 1
-    seen.set(clean, count)
-    return count === 1 ? clean : `${clean}_${count}`
+    const base = name.trim() || 'column'
+    let candidate = base
+    let n = 2
+    while (used.has(candidate)) {
+      candidate = `${base}_${n}`
+      n += 1
+    }
+    used.add(candidate)
+    return candidate
   })
 }
 

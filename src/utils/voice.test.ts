@@ -225,22 +225,43 @@ describe('voice input limits and local RIFF reader', () => {
     expect(cancelled).toBe(true)
   })
 
-  it('rejects and wipes an oversized stream chunk instead of retaining it, while bounded turns make a computation abort observable', async () => {
+  it('processes valid Chrome >256 KiB WAV stream chunks in bounded sub-slices and wipes them, while rejecting oversized data payloads', async () => {
     const oversized = new Uint8Array(VOICE_MAX_WAV_STREAM_CHUNK_BYTES + 2).fill(17)
-    const header = wavHeader(1, 1, 16_000, 16, oversized.byteLength)
+    const header = wavHeader(1, 1, 16_000, 16, oversized.byteLength - 4)
     let cancelled = false
     const file: VoiceFileLike = {
-      name: 'oversized-chunk.wav', type: 'audio/wav', size: header.byteLength + oversized.byteLength,
+      name: 'oversized-chunk.wav', type: 'audio/wav', size: header.byteLength + oversized.byteLength - 4,
       slice: (start = 0) => start === 0
-        ? ({ arrayBuffer: async () => headerRead(header, header.byteLength + oversized.byteLength) }) as Blob
+        ? ({ arrayBuffer: async () => headerRead(header, header.byteLength + oversized.byteLength - 4) }) as Blob
         : ({ stream: () => ({ getReader: () => ({
           read: async () => ({ done: false, value: oversized }),
           cancel: () => { cancelled = true; return Promise.resolve() },
         }) }) }) as unknown as Blob,
     }
-    await expect(decodeVoiceWavToMono16k(file)).rejects.toMatchObject({ code: 'wav-stream-chunk-too-large' })
+    await expect(decodeVoiceWavToMono16k(file)).rejects.toMatchObject({ code: 'malformed-wav' })
     expect(cancelled).toBe(true)
     expect(oversized.every((value) => value === 0)).toBe(true)
+
+    // Real Chrome delivers 327,680-byte chunks from file.slice().stream(); valid WAV must succeed and wipe.
+    const validChunk = new Uint8Array(VOICE_MAX_WAV_STREAM_CHUNK_BYTES + 128).fill(1)
+    const validHeader = wavHeader(1, 1, 16_000, 16, validChunk.byteLength)
+    let delivered = false
+    const validFile: VoiceFileLike = {
+      name: 'chrome-large-chunk.wav', type: 'audio/wav', size: validHeader.byteLength + validChunk.byteLength,
+      slice: (start = 0) => start === 0
+        ? ({ arrayBuffer: async () => headerRead(validHeader, validHeader.byteLength + validChunk.byteLength) }) as Blob
+        : ({ stream: () => ({ getReader: () => ({
+          read: async () => {
+            if (delivered) return { done: true, value: undefined }
+            delivered = true
+            return { done: false, value: validChunk }
+          },
+          cancel: () => Promise.resolve(),
+        }) }) }) as unknown as Blob,
+    }
+    const decoded = await decodeVoiceWavToMono16k(validFile)
+    expect(decoded.length).toBe(validChunk.byteLength / 2)
+    expect(validChunk.every((value) => value === 0)).toBe(true)
 
     const controller = new AbortController()
     const fills = vi.spyOn(Float32Array.prototype, 'fill')

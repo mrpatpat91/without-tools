@@ -497,7 +497,7 @@ function parseUblInvoice(root: XmlNode, rawXml: string): ParsedEInvoice {
     const taxRate = taxRateRaw ? parseNumber(taxRateRaw) : undefined
     const unitPrice = parseNumber(
       nodeText(walkPath(line, 'Price', 'PriceAmount')),
-      quantity > 0 ? lineTotal / quantity : lineTotal,
+      quantity !== 0 ? lineTotal / quantity : lineTotal,
     )
     return { id, name, description, quantity, unitCode, unitPrice, taxRate, lineTotal }
   })

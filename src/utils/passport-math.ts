@@ -121,12 +121,20 @@ export function computePassportDrawPlan(
   frame: PassportDimensions,
 ): PassportDrawPlan {
   const clamped = clampPassportTransform(transform, image, frame)
-  const scale = computeCoverScale(image, frame) * clamped.zoom
+  const rotationRad = (clamped.rotationDeg * Math.PI) / 180
+  const absCos = Math.abs(Math.cos(rotationRad))
+  const absSin = Math.abs(Math.sin(rotationRad))
+  const requiredWidth = frame.width * absCos + frame.height * absSin
+  const requiredHeight = frame.width * absSin + frame.height * absCos
+  const coverScale = rotationRad === 0
+    ? computeCoverScale(image, frame)
+    : Math.max(requiredWidth / image.width, requiredHeight / image.height)
+  const scale = coverScale * clamped.zoom
   return {
     scale,
     centerX: frame.width / 2 + clamped.panX * frame.width,
     centerY: frame.height / 2 + clamped.panY * frame.height,
-    rotationRad: (clamped.rotationDeg * Math.PI) / 180,
+    rotationRad,
   }
 }
 

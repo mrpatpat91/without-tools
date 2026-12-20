@@ -50,7 +50,7 @@ const PAGE_NUMBER_FONT_SIZE = 9
 const PAGE_NUMBER_COLOR = rgb(115 / 255, 115 / 255, 115 / 255)
 const MAX_METADATA_VALUE_LENGTH = 2048
 const MAX_METADATA_KEYWORDS = 100
-const MAX_RANGE_LENGTH = 256
+const MAX_RANGE_LENGTH = 10_000
 const MAX_WATERMARK_LENGTH = 500
 const MAX_MERGE_INPUTS = 100
 const MAX_PDF_INPUT_BYTES = 150 * 1024 * 1024
@@ -76,17 +76,19 @@ export async function executePdfOperation(
   onProgress?: (progress: PdfWorkerProgress) => void,
 ): Promise<PdfWorkerResult> {
   try {
-    if (request.operation === 'merge') return mergePdfs(request, onProgress)
-    if (request.operation === 'split') return splitPdf(request, onProgress)
-    if (request.operation === 'extract') return extractPdfPages(request)
-    if (request.operation === 'metadata-read') return readPdfMetadata(request)
-    if (request.operation === 'metadata-write') return writePdfMetadata(request)
-    if (request.operation === 'number-pages') return numberPdfPages(request, onProgress)
-    if (request.operation === 'watermark') return watermarkPdf(request, onProgress)
-    return writePdfPagesCore(request, onProgress)
+    if (request.operation === 'merge') return await mergePdfs(request, onProgress)
+    if (request.operation === 'split') return await splitPdf(request, onProgress)
+    if (request.operation === 'extract') return await extractPdfPages(request)
+    if (request.operation === 'metadata-read') return await readPdfMetadata(request)
+    if (request.operation === 'metadata-write') return await writePdfMetadata(request)
+    if (request.operation === 'number-pages') return await numberPdfPages(request, onProgress)
+    if (request.operation === 'watermark') return await watermarkPdf(request, onProgress)
+    return await writePdfPagesCore(request, onProgress)
   } catch (error) {
     if (error instanceof PdfCoreFailure) throw error
-    if (error instanceof EncryptedPDFError) throw new PdfCoreFailure('encrypted-pdf')
+    if (error instanceof EncryptedPDFError || (error instanceof Error && /encrypted/i.test(error.message))) {
+      throw new PdfCoreFailure('encrypted-pdf')
+    }
     throw new PdfCoreFailure('operation-failed')
   }
 }
@@ -135,6 +137,11 @@ async function mergePdfs(
         if (placement.alreadyMatches) {
           const [copied] = await output.copyPages(source, [pageIdx])
           output.addPage(copied)
+        } else if (!srcPage.node.Contents()) {
+          // Blank pages without /Contents cannot be passed to embedPage() without
+          // crashing later inside output.save(). Emit an explicit blank target page.
+          output.addPage([placement.targetWidth, placement.targetHeight])
+          normalizedCount += 1
         } else {
           try {
             const embedded = await output.embedPage(srcPage, {

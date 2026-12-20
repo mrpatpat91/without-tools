@@ -28,8 +28,15 @@ export interface InvoiceGroupedTotals extends InvoiceTotals {
 }
 
 export function parseEuroCents(value: string | number): number {
-  const input = String(value).trim().replace(',', '.')
+  let input = String(value).trim()
   if (!input) return 0
+  // Handle German thousands format ONLY when a decimal comma is present (e.g. "1.234,56"),
+  // so decimal values like "1.005" keep their decimal point.
+  if (/^-?\d{1,3}(?:\.\d{3})+,\d*$/.test(input)) {
+    input = input.replace(/\./g, '').replace(',', '.')
+  } else {
+    input = input.replace(',', '.')
+  }
 
   const decimal = /^(\d+)(?:\.(\d*))?$/.exec(input)
   if (decimal) {

@@ -166,7 +166,12 @@ function parseAmount(raw: string | number | undefined): { valid: boolean; format
   const str = typeof raw === 'number' ? String(raw) : raw.trim()
   if (!str) return { valid: true, formatted: '' }
 
-  const normalized = str.replace(',', '.')
+  let normalized = str
+  if (/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(normalized)) {
+    normalized = normalized.replace(/\./g, '').replace(',', '.')
+  } else {
+    normalized = normalized.replace(',', '.')
+  }
   if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) {
     return { valid: false, formatted: '' }
   }

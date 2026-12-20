@@ -718,7 +718,11 @@ export async function remuxMp4Lossless(file: File, options: { dropAudio: boolean
   if (videoSamples.some((sample) => sample.cts < sample.dts)) return null
   const audioTrack = demuxed.audio
   const audioCodec = audioTrack ? mp4MuxerAudioCodec(audioTrack.info.codec) : null
+  const otherAudioCount = (demuxed.info.otherTracks ?? []).filter((t) => /^(?:alac|flac|lpcm|sowt|twos|mp4a|opus|ac-3|ec-3)/i.test(t.codec ?? '')).length
+  const hasAnyAudio = Boolean(demuxed.info.audioTracks.length || otherAudioCount)
   const keepAudio = !options.dropAudio && audioTrack && audioCodec && audioTrack.info.audio && Boolean(audioTrack.description?.byteLength)
+  // Never silently drop audio during a lossless cut; fall back to re-encoding instead.
+  if (!options.dropAudio && hasAnyAudio && !keepAudio) return null
   const width = video.info.video?.width ?? video.info.track_width ?? 0
   const height = video.info.video?.height ?? video.info.track_height ?? 0
   if (!width || !height) return null
@@ -784,7 +788,7 @@ export async function remuxMp4Lossless(file: File, options: { dropAudio: boolean
   options.onProgress?.(1, index)
   return {
     blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }),
-    removedAudioTracks: options.dropAudio ? demuxed.info.audioTracks.length : 0,
+    removedAudioTracks: options.dropAudio ? demuxed.info.audioTracks.length + otherAudioCount : 0,
     actualStart: cut.actualStart,
     actualEnd: Number.isFinite(cut.actualEnd) ? cut.actualEnd : demuxed.info.duration / demuxed.info.timescale,
     width: demuxed.rotation === 90 || demuxed.rotation === 270 ? height : width,

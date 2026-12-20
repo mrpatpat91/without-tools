@@ -80,9 +80,9 @@ function parseField(
         throw new Error(`Invalid range numbers in "${part}"`)
       }
       if (normalizeSevenToZero && end === 7 && start <= 6) {
-        // e.g. 5-7 -> Fri, Sat, Sun
+        // e.g. 5-7 -> Fri, Sat, Sun; stepped ranges like 6-7/2 include 0 only if 7 is hit.
         for (let v = start; v <= 6; v += step) values.add(v)
-        values.add(0)
+        if ((7 - start) % step === 0) values.add(0)
         continue
       }
       if (normalizeSevenToZero && start === 7) start = 0

@@ -68,7 +68,7 @@ function formatShortDate(iso: string | null): string {
 }
 
 function yamlEscape(value: string): string {
-  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ')}"`
+  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ')}"`
 }
 
 function extractClaudeMessageParts(raw: Record<string, unknown>): { text: string; thinking?: string } {
@@ -433,7 +433,7 @@ export function buildMarkdownZipArchive(
     }
     usedNames.add(fileName)
     files[fileName] = encoder.encode(renderConversationMarkdown(conv, options))
-    const safeTitle = conv.title.replace(/\|/g, '\\|')
+    const safeTitle = conv.title.replace(/[\r\n]+/g, ' ').replace(/\|/g, '\\|')
     indexLines.push(`| ${datePrefix} | ${safeTitle} | ${conv.messages.length} | ${conv.wordCount} | [${fileName}](./${fileName}) |`)
   }
 

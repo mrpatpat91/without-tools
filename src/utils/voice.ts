@@ -324,36 +324,35 @@ export async function decodeVoiceWavToMono16k(file: VoiceFileLike, signal?: Abor
       if (next.done) break
       const chunk = next.value
       if (!(chunk instanceof Uint8Array)) throw new VoiceInputError('malformed-wav')
-      if (chunk.byteLength > VOICE_MAX_WAV_STREAM_CHUNK_BYTES) {
-        wipeBytes(chunk)
-        throw new VoiceInputError('wav-stream-chunk-too-large')
-      }
       readBytes += chunk.byteLength
       if (readBytes > metadata.dataBytes) {
         wipeBytes(chunk)
         throw new VoiceInputError('malformed-wav')
       }
-      const bytes = remainder.byteLength ? joinBytes(remainder, chunk) : chunk
-      remainder = new Uint8Array(0)
+      // Browsers (Chrome) can deliver >256 KiB chunks from file.slice().stream();
+      // process in bounded sub-slices so valid WAVs >256 KiB never fail.
       try {
-        const usableBytes = bytes.byteLength - (bytes.byteLength % metadata.blockAlign)
-        if (usableBytes > 0) {
-          const view = new DataView(bytes.buffer, bytes.byteOffset, usableBytes)
-          for (let offset = 0; offset < usableBytes; offset += metadata.blockAlign) {
-            resampler.push(readWavFrame(view, offset, metadata))
-            processedFrames += 1
-            if (processedFrames >= VOICE_WAV_FRAMES_PER_TURN) {
-              processedFrames = 0
-              await yieldVoiceWork(signal)
+        for (let chunkOff = 0; chunkOff < chunk.byteLength; chunkOff += VOICE_MAX_WAV_STREAM_CHUNK_BYTES) {
+          const piece = chunk.subarray(chunkOff, Math.min(chunk.byteLength, chunkOff + VOICE_MAX_WAV_STREAM_CHUNK_BYTES))
+          const bytes = remainder.byteLength ? joinBytes(remainder, piece) : piece
+          remainder = new Uint8Array(0)
+          const usableBytes = bytes.byteLength - (bytes.byteLength % metadata.blockAlign)
+          if (usableBytes > 0) {
+            const view = new DataView(bytes.buffer, bytes.byteOffset, usableBytes)
+            for (let offset = 0; offset < usableBytes; offset += metadata.blockAlign) {
+              resampler.push(readWavFrame(view, offset, metadata))
+              processedFrames += 1
+              if (processedFrames >= VOICE_WAV_FRAMES_PER_TURN) {
+                processedFrames = 0
+                await yieldVoiceWork(signal)
+              }
             }
           }
+          remainder = bytes.slice(usableBytes)
+          if (bytes !== piece) wipeBytes(bytes)
         }
-        remainder = bytes.slice(usableBytes)
       } finally {
-        // The retained tail is an at-most-seven-byte copy; every full source
-        // chunk is erased before the next read.
-        wipeBytes(bytes)
-        if (bytes !== chunk) wipeBytes(chunk)
+        wipeBytes(chunk)
       }
     }
     if (readBytes !== metadata.dataBytes || remainder.byteLength !== 0) throw new VoiceInputError('malformed-wav')

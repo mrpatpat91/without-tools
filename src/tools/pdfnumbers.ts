@@ -6,7 +6,7 @@ import {
 } from '../utils/pdf-numbers'
 import type { PdfPageNumberPosition, PdfPageNumberStyle } from '../utils/pdf-numbers'
 import { pdfBlob } from '../utils/pdf'
-import { numberPdf } from '../utils/pdfpolish-pdf'
+import { numberPdf, PolishError } from '../utils/pdfpolish-pdf'
 
 export function mount({ root, locale }: ToolContext): () => void {
   const english = locale === 'en'
@@ -175,6 +175,8 @@ export function mount({ root, locale }: ToolContext): () => void {
       if (disposed || currentOperation !== operation) return
       if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
         setStatus(status, copy.cancelled)
+      } else if (error instanceof PolishError && error.code === 'encrypted') {
+        setStatus(status, english ? 'Encrypted PDFs are not supported.' : 'Verschlüsselte PDFs werden nicht unterstützt.', true)
       } else setStatus(status, copy.failed, true)
     } finally {
       if (activeController === controller) activeController = null

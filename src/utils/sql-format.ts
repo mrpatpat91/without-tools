@@ -389,7 +389,6 @@ export function minifySql(sql: string, options: Pick<SqlFormatOptions, 'dialect'
     if (tok.type === 'punct' && tok.value === ';') {
       out += ';'
       if (i < tokens.length - 1) {
-        out += ' '
         statements++
       }
       prev = tok

@@ -118,7 +118,9 @@ export function inspectHiddenUnicode(text: string): UnicodeInspection {
   for (let i = 0; i < text.length; i += 1) {
     const codePoint = text.codePointAt(i)
     if (codePoint === undefined) continue
-    const spec = CHAR_SPECS[codePoint]
+    const spec = CHAR_SPECS[codePoint] ?? (codePoint >= 0xe0000 && codePoint <= 0xe007f
+      ? { category: 'invisible' as const, name: { de: 'Unicode-Tag-Zeichen', en: 'Unicode Tag character' } }
+      : undefined)
     if (spec) {
       findings.push({
         index: i,
@@ -152,7 +154,9 @@ export function cleanHiddenUnicode(text: string, options: CleanOptions): CleanRe
     if (codePoint === undefined) continue
     const step = codePoint > 0xffff ? 2 : 1
     const chunk = text.slice(i, i + step)
-    const spec = CHAR_SPECS[codePoint]
+    const spec = CHAR_SPECS[codePoint] ?? (codePoint >= 0xe0000 && codePoint <= 0xe007f
+      ? { category: 'invisible' as const, name: { de: 'Unicode-Tag-Zeichen', en: 'Unicode Tag character' } }
+      : undefined)
 
     if (spec) {
       if (spec.category === 'invisible' && options.removeInvisible) {

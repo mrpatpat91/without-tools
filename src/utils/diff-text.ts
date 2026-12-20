@@ -451,8 +451,9 @@ export function validateDocxArchive(bytes: Uint8Array): void {
     }
     localRanges.push({ start: localHeaderOffset, end: dataEnd })
     const name = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLength))
-    hasContentTypes ||= name === '[Content_Types].xml'
-    hasDocument ||= name === 'word/document.xml'
+    const lowerName = name.toLowerCase()
+    hasContentTypes ||= lowerName === '[content_types].xml'
+    hasDocument ||= lowerName === 'word/document.xml'
     cursor = next
   }
 

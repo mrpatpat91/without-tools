@@ -126,10 +126,10 @@ export const SAMPLE_CLAUDE_TEXT_DE =
 // A. Invisible, Steganographic & Typographic Watermark Detection + Scrubbing
 // ============================================================================
 
-const ZERO_WIDTH_BIDI_RE = /[\u200B-\u200F\u2060-\u206F\uFEFF\u180E\u00AD]/g
+const ZERO_WIDTH_BIDI_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u180E\u00AD]/g
 const VARIATION_SELECTORS_RE = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu
 const TAG_BLOCK_RE = /[\u{E0000}-\u{E007F}]/gu
-const ALL_INVISIBLE_RE = /[\u200B-\u200F\u2060-\u206F\uFEFF\u180E\u00AD\uFE00-\uFE0F\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu
+const ALL_INVISIBLE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u180E\u00AD\uFE00-\uFE0F\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu
 const UNUSUAL_SPACE_RE = /[\u202F\u2000-\u200A\u00A0\u205F]/g
 
 const HOMOGLYPH_TO_LATIN: Record<string, string> = {
@@ -3621,15 +3621,36 @@ export function scanFileProvenance(bytes: Uint8Array, fileName?: string): Proven
 
       if (type === 'caBX' || type === 'tEXt' || type === 'iTXt' || type === 'zTXt' || type === 'eXIf') {
         const payload = bytes.subarray(dataStart, dataEnd)
-        const text = decodeLatin1Printable(payload)
+        let text = decodeLatin1Printable(payload)
         let detail = `${len} B`
         if (type === 'caBX') {
           hasC2pa = true
           detail = 'C2PA JUMBF Content Credentials box'
-        } else if (type === 'tEXt' || type === 'iTXt') {
+        } else if (type === 'tEXt' || type === 'iTXt' || type === 'zTXt') {
           const nul = payload.indexOf(0)
           const key = nul > 0 ? readAscii(payload, 0, Math.min(nul, 40)) : type
           detail = `Text metadata (${key})`
+          if (type === 'zTXt' && nul > 0 && nul + 2 < payload.length && payload[nul + 1] === 0) {
+            try {
+              const inflated = unzlibSync(payload.subarray(nul + 2))
+              if (inflated.byteLength <= 2 * 1024 * 1024) {
+                text = `${key}\0${new TextDecoder('utf-8', { fatal: false }).decode(inflated)}`
+              }
+            } catch { /* ignore corrupt zlib */ }
+          } else if (type === 'iTXt' && nul > 0 && nul + 2 < payload.length) {
+            const compFlag = payload[nul + 1]
+            const compMethod = payload[nul + 2]
+            const langEnd = payload.indexOf(0, nul + 3)
+            const transEnd = langEnd >= 0 ? payload.indexOf(0, langEnd + 1) : -1
+            if (transEnd >= 0 && compFlag === 1 && compMethod === 0) {
+              try {
+                const inflated = unzlibSync(payload.subarray(transEnd + 1))
+                if (inflated.byteLength <= 2 * 1024 * 1024) {
+                  text = `${key}\0${new TextDecoder('utf-8', { fatal: false }).decode(inflated)}`
+                }
+              } catch { /* ignore corrupt zlib */ }
+            }
+          }
           if (/^(?:parameters|prompt|workflow)$/i.test(key)) {
             hasPromptLeak = true
             hasAiProvenance = true
@@ -3704,7 +3725,29 @@ export function scanFileProvenance(bytes: Uint8Array, fileName?: string): Proven
     }
   } else if (format === 'isobmff') {
     const hasJumbfUuid = hasBytesSequence(bytes, JUMBF_UUID)
-    const text = decodeLatin1Printable(bytes, 32768)
+    // Walk top-level ISOBMFF boxes skipping large mdat payloads so metadata placed
+    // after mdat (common in iPhone HEIC/AVIF) is still scanned.
+    const textParts: string[] = []
+    let pos = 0
+    while (pos + 8 <= bytes.length) {
+      let boxSize = ((bytes[pos] << 24) | (bytes[pos + 1] << 16) | (bytes[pos + 2] << 8) | bytes[pos + 3]) >>> 0
+      const boxType = readAscii(bytes, pos + 4, pos + 8)
+      let hdr = 8
+      if (boxSize === 1 && pos + 16 <= bytes.length) {
+        const hi = ((bytes[pos + 8] << 24) | (bytes[pos + 9] << 16) | (bytes[pos + 10] << 8) | bytes[pos + 11]) >>> 0
+        const lo = ((bytes[pos + 12] << 24) | (bytes[pos + 13] << 16) | (bytes[pos + 14] << 8) | bytes[pos + 15]) >>> 0
+        boxSize = hi * 0x100000000 + lo
+        hdr = 16
+      } else if (boxSize === 0) {
+        boxSize = bytes.length - pos
+      }
+      if (boxSize < hdr || pos + boxSize > bytes.length) break
+      if (boxType !== 'mdat' && (boxType === 'meta' || boxType === 'uuid' || boxType === 'jumb' || boxType === 'XMP ')) {
+        textParts.push(decodeLatin1Printable(bytes.subarray(pos + hdr, pos + boxSize), 256 * 1024))
+      }
+      pos += boxSize
+    }
+    const text = textParts.length ? textParts.join('\n') : decodeLatin1Printable(bytes, 32768)
     if (hasJumbfUuid || /\bc2pa\b/i.test(text)) {
       hasC2pa = true
       chunks.push({

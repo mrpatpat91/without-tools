@@ -192,7 +192,7 @@ export function anonymizeText(input: string, options: MaskOptions = {}): MaskRes
   if (enabled.iban) {
     collectRegexSpans(
       input,
-      /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b/g,
+      /\b[A-Za-z]{2}\d{2}(?:[ ]?[A-Za-z0-9]{4}){2,7}(?:[ ]?[A-Za-z0-9]{1,4})?\b/g,
       'iban',
       3,
       spans,

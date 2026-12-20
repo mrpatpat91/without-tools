@@ -420,6 +420,7 @@ export function mount({ root, locale, params }: ToolContext): () => void {
       return
     }
     const transform = currentTransform()
+    cropEditor.setConstraint({})
     cropEditor.setSource(transformedPreviewSource(source, transform))
     cropEditor.setConstraint(currentConstraint(transform))
     if (selection) cropEditor.setSelection(selection)

@@ -216,7 +216,7 @@ export function mount(context: ToolContext): () => void {
       entries['favicon-32x32.png'] = pngBytes.get(32)!
       entries['site.webmanifest'] = manifest
       entries['head-snippet.html'] = new TextEncoder().encode(faviconHtmlSnippet() + '\n')
-      for (const name of ['favicon-16x16.png', 'favicon-32x32.png', 'favicon-48x48.png', 'favicon-180x180.png', 'favicon-192x192.png', 'favicon-512x512.png']) delete entries[name]
+      for (const name of ['favicon-48x48.png', 'favicon-180x180.png', 'favicon-192x192.png', 'favicon-512x512.png']) delete entries[name]
       const zipped = zipSync(entries, { level: 6 })
       const zipBlob = new Blob([zipped.buffer.slice(zipped.byteOffset, zipped.byteOffset + zipped.byteLength) as ArrayBuffer], { type: 'application/zip' })
       outputs.unshift(
