@@ -9,6 +9,10 @@ Every file is processed directly on your device using WebAssembly, Canvas, WebCo
 - **License:** [GNU AGPL-3.0](./LICENSE) (or [commercial license](./LICENSE-COMMERCIAL.md) for closed-source / white-label deployments)
 - **Contact:** hello@without.tools
 
+| Light | Dark |
+| :---: | :---: |
+| ![WITHOUT. light mode UI](docs/screenshots/manifest-light.png) | ![WITHOUT. dark mode UI](docs/screenshots/manifest-dark.png) |
+
 ---
 
 ## Quick Start (Self-Host with Docker)
