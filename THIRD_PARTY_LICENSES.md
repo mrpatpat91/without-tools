@@ -22,7 +22,7 @@ Frühere GPL-/AGPL- und Codec-Hinweise betreffen ausschließlich die getrennt au
 | --- | --- | --- | --- |
 | `@jsquash/avif` | 2.1.1 | Apache-2.0 | lokales AVIF-Decoding und direkter Single-Thread-Encoder |
 | `@jsquash/webp` | 1.5.0 | Apache-2.0 (libwebp: BSD-3-Clause) | Single-Thread-WebP-Encoder im eigenen Encode-Worker; Safari-Fallback, da WebKit WebP nicht per Canvas kodieren kann |
-| `libheif-js` | 1.19.8 | LGPL-3.0 (libheif, libde265; vollständige Texte in `THIRD_PARTY_NOTICES.txt`) | browserübergreifendes HEIC/HEIF-Decoding in Chrome, Edge und Firefox; separat und erst bei Bedarf geladenes, unverändertes und austauschbares Single-Thread-WASM ohne dynamische Codeerzeugung |
+| `libheif` + `libde265` (vendored in `src/vendor/libheif/`) | 1.23.7 / 1.1.3 | LGPL-3.0 (vollständige Texte in `src/vendor/libheif/licenses/` und `THIRD_PARTY_NOTICES.txt`) | browserübergreifendes HEIC/HEIF-Decoding in Chrome, Edge und Firefox (inkl. 10-Bit-4:4:4-RExt-iPhone-Screenshots); separat und erst bei Bedarf geladenes Single-Thread-WASM ohne dynamische Codeerzeugung (`DYNAMIC_EXECUTION=0`) |
 | `mp4box` | 0.5.3 | BSD-3-Clause | lokales MP4/MOV-Demuxing für die WebCodecs-Video-Engine sowie verlustfreies Stummschalten/Schneiden |
 | `mp4-muxer` | 5.2.1 | MIT | lokales Schreiben von MP4/M4A (H.264/AAC/Opus) aus WebCodecs bzw. kopierten Paketen |
 | `webm-muxer` | 5.1.1 | MIT | lokales Schreiben von WebM (VP8/VP9/Opus) aus WebCodecs |

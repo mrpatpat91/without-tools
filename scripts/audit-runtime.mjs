@@ -707,7 +707,7 @@ const expectedHashedAssetHashes = new Map([
   ['qpdf-', ['.wasm', 'fe0a8329471a57f9d15e9ca7cd3da67b776937a0c3bf53b48bf1b4e52a28d67a']],
   ['webp_enc-', ['.wasm', 'b6085bb6702f144e9dc6016d58d230b34a84976bf0d080b7390b4b4b137d6ab7']],
   ['webp_enc_simd-', ['.wasm', '39c279269ec1163b987b6d69749458e3d5b03b9585f58b6ca5455b76b504a305']],
-  ['libheif-', ['.wasm', '615bfe847f823d008d4a5bdb3e8286029f72a0f581e120115c2d6478e3c37fb3']],
+  ['libheif-', ['.wasm', 'e318f317511d43eb572c4a2cdd13008df5262ea7ddefb6e3e856a6bee236d6eb']],
 ])
 for (const [prefix, [extension, expectedHash]] of expectedHashedAssetHashes) {
   const matches = [...relativeFiles].filter((file) => file.startsWith(`assets/${prefix}`) && file.endsWith(extension))

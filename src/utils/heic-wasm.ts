@@ -1,9 +1,10 @@
 /**
- * Cross-browser HEIC/HEIF decoding with the pinned LGPL-3.0 libheif-js 1.19.8
- * single-thread WebAssembly build. It is imported lazily inside the image
- * decode worker only when the browser has no native HEIC codec, so Safari and
- * all non-HEIC inputs never download it. The build contains no dynamic code
- * generation, no SharedArrayBuffer and no network fetch other than the
+ * Cross-browser HEIC/HEIF decoding with a vendored LGPL-3.0 single-thread
+ * WebAssembly build of libheif 1.23.7 + libde265 1.1.3 (DYNAMIC_EXECUTION=0).
+ * Replaces npm libheif-js because npm builds still bundle libde265 1.0.15,
+ * which corrupts 4:4:4 Range Extensions iPhone HDR screenshots into red/green
+ * grid tiles. Loaded lazily inside the image decode worker only when the
+ * browser has no native HEIC codec, with zero network fetch other than the
  * same-origin WASM asset resolved by the bundler.
  */
 import { hasSafeImageSourceDimensions } from './image-protocol'
@@ -29,15 +30,15 @@ interface LibHeifModule {
   HeifDecoder: new () => HeifDecoder
 }
 
-type LibHeifFactory = (options: Record<string, unknown>) => LibHeifModule
+type LibHeifFactory = (options: Record<string, unknown>) => LibHeifModule | Promise<LibHeifModule>
 
 let modulePromise: Promise<LibHeifModule> | undefined
 
 async function loadLibHeif(): Promise<LibHeifModule> {
   modulePromise ??= (async () => {
     const [{ default: factoryExport }, { default: wasmUrl }] = await Promise.all([
-      import('libheif-js/libheif-wasm/libheif.js'),
-      import('libheif-js/libheif-wasm/libheif.wasm?url'),
+      import('../vendor/libheif/libheif.js'),
+      import('../vendor/libheif/libheif.wasm?url'),
     ])
     const factory = (typeof factoryExport === 'function'
       ? factoryExport
@@ -45,34 +46,22 @@ async function loadLibHeif(): Promise<LibHeifModule> {
     const response = await fetch(wasmUrl, { credentials: 'same-origin' })
     if (!response.ok) throw new Error('HEIC decoder could not be loaded locally.')
     const wasmBinary = await response.arrayBuffer()
-    return await new Promise<LibHeifModule>((resolve, reject) => {
-      let instance: LibHeifModule | undefined
-      let initialized = false
-      const timer = setTimeout(() => reject(new Error('HEIC decoder initialisation timed out.')), 30_000)
-      const settle = (): void => {
-        if (!initialized || !instance) return
-        clearTimeout(timer)
-        resolve(instance)
-      }
-      try {
-        instance = factory({
+    let timer: ReturnType<typeof setTimeout> | undefined
+    try {
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('HEIC decoder initialisation timed out.')), 30_000)
+      })
+      const instance = await Promise.race([
+        Promise.resolve(factory({
           wasmBinary,
           locateFile: () => wasmUrl,
-          onRuntimeInitialized: () => {
-            initialized = true
-            settle()
-          },
-          onAbort: (reason: unknown) => {
-            clearTimeout(timer)
-            reject(new Error(`HEIC decoder aborted: ${String(reason)}`))
-          },
-        })
-        settle()
-      } catch (error) {
-        clearTimeout(timer)
-        reject(error)
-      }
-    })
+        })),
+        timeoutPromise,
+      ])
+      return instance
+    } finally {
+      if (timer !== undefined) clearTimeout(timer)
+    }
   })()
   modulePromise.catch(() => {
     modulePromise = undefined
