@@ -295,7 +295,7 @@ export function createSampleWorkbookBytes(): Uint8Array {
   const rows = [
     ['Product', 'Quarter', 'Units', 'Revenue_EUR', 'Active'],
     ['WITHOUT Web', 'Q4-2026', 1200, 0, true],
-    ['WITHOUT iOS', 'Q4-2026', 340, 2036.6, true],
+    ['WITHOUT Pro', 'Q4-2026', 340, 2036.6, true],
     ['WITHOUT Intranet', 'Q4-2026', 14, 6860, true],
   ]
   const sheet = xlsx.utils.aoa_to_sheet(rows)

@@ -818,13 +818,13 @@ input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--accent);
 }
 .update-notice .btn { flex: 0 0 auto; }
 
-/* Pricing Page (3-Tier Cards + Self-Host + Sponsor) */
+/* Pricing Page (2-Tier Cards + Self-Host + Sponsor) */
 .pricing-page { max-width: 980px; margin: 0 auto; }
 .pricing-hero { margin-bottom: 28px; }
 .pricing-lead { margin: 8px 0 0; color: var(--dim); font-size: 15px; line-height: 1.5; }
 .pricing-lead a { color: var(--ink); text-underline-offset: 3px; }
 .pricing-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch;
 }
 .pricing-tier {
   display: flex; flex-direction: column; gap: 12px; padding: 24px;

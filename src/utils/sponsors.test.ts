@@ -16,7 +16,7 @@ describe('zero-tracking static native sponsors', () => {
       expect(slots).toEqual(getSponsorSlots(locale))
       expect(slots).toHaveLength(4)
       expect(slots.map((s) => s.id)).toEqual([
-        'ios-app',
+        'open-source',
         'enterprise-docker',
         'founding-sponsor-1',
         'founding-sponsor-2',
@@ -74,7 +74,7 @@ describe('zero-tracking static native sponsors', () => {
     const convert = routesByLocale.en.find((r) => r.id === 'convert')!
     const redact = routesByLocale.en.find((r) => r.id === 'redact')!
     const idcopy = routesByLocale.en.find((r) => r.id === 'idcopy')!
-    expect(pickResultSponsor(convert, 'en').id).toBe('ios-app')
+    expect(pickResultSponsor(convert, 'en').id).toBe('open-source')
     expect(pickResultSponsor(redact, 'en').id).toBe('enterprise-docker')
     expect(pickResultSponsor(idcopy, 'en').id).toBe('enterprise-docker')
   })

@@ -1,7 +1,7 @@
 import type { Locale, ToolRoute } from '../types'
 import siteConfig from '../../site.config.json'
 
-export type SponsorSlotId = 'ios-app' | 'enterprise-docker' | 'founding-sponsor-1' | 'founding-sponsor-2'
+export type SponsorSlotId = 'open-source' | 'enterprise-docker' | 'founding-sponsor-1' | 'founding-sponsor-2'
 
 export interface SponsorSlot {
   id: SponsorSlotId
@@ -30,7 +30,7 @@ const B2B_HIGH_INTENT_TOOLS = new Set([
 ])
 
 const ICONS: Record<SponsorSlotId, string> = {
-  'ios-app': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"></rect><path d="M10.5 5.5h3M12 18.2h.01"></path></svg>',
+  'open-source': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"></path></svg>',
   'enterprise-docker': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5h16M6 12.5V8.5h4v4M10 12.5V8.5h4v4M14 12.5V8.5h4v4M10 8.5V5h4v3.5"></path><path d="M4 12.5c0 4 2.8 6.5 7.5 6.5 5.2 0 8.5-2.7 9-6.5"></path></svg>',
   'founding-sponsor-1': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.2 1 5.9L12 16.5l-5.2 2.8 1-5.9-4.3-4.2 5.9-.9z"></path></svg>',
   'founding-sponsor-2': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg>',
@@ -62,14 +62,14 @@ export function getSponsorSlots(locale: Locale): SponsorSlot[] {
   if (locale === 'en') {
     return [
       {
-        id: 'ios-app',
+        id: 'open-source',
         tone: 'accent',
-        badge: 'Featured · iOS',
-        title: 'WITHOUT. for iOS',
-        description: '58 native offline tools + Apple Vision cutout, Share Sheet & Shortcuts.',
-        cta: 'See iOS edition',
-        href: `${base}#ios`,
-        iconSvg: ICONS['ios-app'],
+        badge: 'Open Source · AGPL-3.0',
+        title: 'Self-Host & Source Code',
+        description: 'AGPL-3.0 source, Dockerfile & hardened nginx config — run all 88 tools offline or on your own server.',
+        cta: 'Self-host & license',
+        href: `${base}#self-host`,
+        iconSvg: ICONS['open-source'],
       },
       {
         id: 'enterprise-docker',
@@ -96,7 +96,7 @@ export function getSponsorSlots(locale: Locale): SponsorSlot[] {
         tone: 'dashed',
         badge: 'Open · €99/mo',
         title: 'Founding Sponsor Slot #2',
-        description: 'Put your dev tool or AI startup in front of daily repeat users.',
+        description: 'Show your dev tool or privacy product as a 100% static SVG card — zero cookies, zero adblock loss.',
         cta: 'Claim slot',
         href: sponsorHref,
         iconSvg: ICONS['founding-sponsor-2'],
@@ -106,14 +106,14 @@ export function getSponsorSlots(locale: Locale): SponsorSlot[] {
 
   return [
     {
-      id: 'ios-app',
+      id: 'open-source',
       tone: 'accent',
-      badge: 'Empfohlen · iOS',
-      title: 'WITHOUT. für iOS',
-      description: '58 native Offline-Tools + Apple-Vision-Freistellung, Teilen-Menü & Kurzbefehle.',
-      cta: 'iOS-Version ansehen',
-      href: `${base}#ios`,
-      iconSvg: ICONS['ios-app'],
+      badge: 'Open Source · AGPL-3.0',
+      title: 'Self-Hosting & Quellcode',
+      description: 'AGPL-3.0-Quellcode, Dockerfile & gehärtete nginx-Konfiguration — alle 88 Tools offline oder im eigenen Netz.',
+      cta: 'Self-Hosting & Lizenz',
+      href: `${base}#self-host`,
+      iconSvg: ICONS['open-source'],
     },
     {
       id: 'enterprise-docker',
@@ -140,7 +140,7 @@ export function getSponsorSlots(locale: Locale): SponsorSlot[] {
       tone: 'dashed',
       badge: 'Frei · 99 €/Monat',
       title: 'Founding-Sponsor-Platz #2',
-      description: 'Zeige dein Dev-Tool oder KI-Startup täglich wiederkehrenden Nutzern.',
+      description: 'Zeige dein Dev-Tool oder Datenschutz-Produkt als 100 % statisches SVG — ohne Cookies, ohne Adblock-Verlust.',
       cta: 'Platz sichern',
       href: sponsorHref,
       iconSvg: ICONS['founding-sponsor-2'],
@@ -154,7 +154,7 @@ export function getHomeSponsors(locale: Locale): SponsorSlot[] {
 
 export function pickResultSponsor(route: Pick<ToolRoute, 'id' | 'category'>, locale: Locale): SponsorSlot {
   const slots = getSponsorSlots(locale)
-  const [ios, enterprise] = slots
+  const [openSource, enterprise] = slots
   if (isB2BHighIntentTool(route.id)) {
     return enterprise
   }
@@ -164,7 +164,7 @@ export function pickResultSponsor(route: Pick<ToolRoute, 'id' | 'category'>, loc
     || route.category === 'Video & Audio'
     || route.id === 'convert'
   ) {
-    return ios
+    return openSource
   }
   return enterprise
 }
@@ -172,8 +172,8 @@ export function pickResultSponsor(route: Pick<ToolRoute, 'id' | 'category'>, loc
 export function renderB2BToolCallout(locale: Locale): string {
   const href = b2bInquiryHref(locale)
   const copy = locale === 'en'
-    ? 'Using this at work or in a firm? Self-host all 80 tools on your company intranet (Docker, €490/yr) →'
-    : 'Im Unternehmen oder in der Kanzlei im Einsatz? Alle 80 Tools im eigenen Intranet hosten (Docker, 490 €/Jahr) →'
+    ? 'Using this at work or in a firm? Self-host all 88 tools on your company intranet (Docker, €490/yr) →'
+    : 'Im Unternehmen oder in der Kanzlei im Einsatz? Alle 88 Tools im eigenen Intranet hosten (Docker, 490 €/Jahr) →'
   const externalAttrs = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : ''
   return `<a class="b2b-tool-callout" href="${escapeAttr(href)}" data-b2b-callout="true"${externalAttrs}>${escapeText(copy)}</a>`
 }

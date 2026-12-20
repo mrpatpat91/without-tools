@@ -39,7 +39,7 @@ export function mount(context: ToolContext): () => void {
     failed: 'Der Personen-Hintergrund konnte auf diesem Gerät nicht entfernt werden.',
     privacy: 'Das Bild bleibt auf diesem Gerät. Das Apache-2.0-Modell ist eine feste Same-Origin-Datei und wird erst nach deinem Start geladen.',
     limits: 'Eingabe: 50 MiB, 8.192 px je Kante und 50 MP. Das dekodierte Bild ist auf 4.096 px je Kante / 16 MP begrenzt; PNG-Ausgabe auf 64 MiB.',
-    limits2: 'Personen (100 % lokal): entfernt Hintergründe um hervorgehobene Personen mit einem 332-KB-Apache-2.0-Modell. Feine Haare, Finger, Glas und weiche Kanten können ungenau sein. Die native iOS-App mit Apple Vision stellt auch beliebige Objekte frei.',
+    limits2: 'Personen (100 % lokal): entfernt Hintergründe um hervorgehobene Personen mit einem 332-KB-Apache-2.0-Modell. Feine Haare, Finger, Glas und weiche Kanten können ungenau sein.',
   }
   setTrustedMarkup(context.root, `
     <label class="drop" for="background-file"><b>${copy.choose}</b>${copy.formats}</label>

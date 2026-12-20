@@ -126,12 +126,12 @@ if (guideLocale) {
 } else if (!path) {
   const metadata = locale === 'en'
     ? {
-        title: 'WITHOUT. — 60+ local browser tools. 0 KB uploaded.',
-        description: '60+ local browser tools for PDFs, images, video, audio and everyday files. 100% free, no login, 0 KB uploaded, works offline.',
+        title: `WITHOUT. — ${routes.length} local browser tools. 0 KB uploaded.`,
+        description: `${routes.length} local browser tools for PDFs, images, video, audio and everyday files. 100% free, no login, 0 KB uploaded, works offline.`,
       }
     : {
-        title: 'WITHOUT. — 60+ lokale Browser-Werkzeuge. 0 KB Upload.',
-        description: '60+ lokale Browser-Werkzeuge für PDFs, Bilder, Video, Audio und Alltagsdateien. 100 % kostenlos, kein Konto, 0 KB Upload, offline nutzbar.',
+        title: `WITHOUT. — ${routes.length} lokale Browser-Werkzeuge. 0 KB Upload.`,
+        description: `${routes.length} lokale Browser-Werkzeuge für PDFs, Bilder, Video, Audio und Alltagsdateien. 100 % kostenlos, kein Konto, 0 KB Upload, offline nutzbar.`,
       }
   setMetadata(metadata.title, metadata.description, homePaths())
   renderHome()
@@ -297,8 +297,8 @@ function setMetadata(title: string, description: string, paths: PagePaths, optio
   const socialImage = metadataUrl(socialImagePath)
   setMetaContent('meta[property="og:image"]', socialImage)
   setMetaContent('meta[property="og:image:alt"]', options.socialImageAlt ?? (locale === 'en'
-    ? 'WITHOUT. 60+ Local Browser Tools. Drop Anything. 0 KB Uploaded. Works Offline.'
-    : 'WITHOUT. 60+ lokale Browser-Werkzeuge. Datei ablegen. 0 KB hochgeladen. Offline nutzbar.'))
+    ? `WITHOUT. ${routes.length} Local Browser Tools. Drop Anything. 0 KB Uploaded. Works Offline.`
+    : `WITHOUT. ${routes.length} lokale Browser-Werkzeuge. Datei ablegen. 0 KB hochgeladen. Offline nutzbar.`))
   setMetaContent('meta[name="twitter:image"]', socialImage)
   if (options.datePublished) setMetaAttribute('property', 'article:published_time', options.datePublished)
   if (options.dateModified) setMetaAttribute('property', 'article:modified_time', options.dateModified)
@@ -619,9 +619,9 @@ function renderHome(): void {
             ${renderSidebarCategories()}
           </div>
           <div class="sidebar-group sidebar-links-group">
-            <div class="sidebar-heading">${english ? 'Deploy & Mobile' : 'Betrieb & Mobil'}</div>
+            <div class="sidebar-heading">${english ? 'Deploy' : 'Betrieb'}</div>
             <a class="sidebar-link" href="${pricingPath}#enterprise">${english ? 'Self-Host (Docker)' : 'Self-Hosting (Docker)'}</a>
-            <a class="sidebar-link" href="${pricingPath}#ios">${english ? 'iOS Offline App' : 'iOS Offline-App'}</a>
+            <a class="sidebar-link" href="${pricingPath}#self-host">${english ? 'Open Source (AGPL)' : 'Open Source (AGPL)'}</a>
           </div>
         </aside>
 
@@ -673,12 +673,12 @@ function renderHome(): void {
           ${renderFaq(english ? [
             { q: 'Are my files uploaded?', a: 'No. Every file is processed locally on your device in WebAssembly and browser APIs. Uploaded: 0 KB.' },
             { q: 'Does WITHOUT. work offline?', a: 'Yes, after the first complete visit. Large AI models (OCR, Whisper, Upscale) download once when started and stay cached locally.' },
-            { q: 'Do I need an app or account?', a: 'No. A modern browser is enough — and a native iOS app and self-hosted Docker package are available too.' },
+            { q: 'Do I need an app or account?', a: 'No. A modern browser is enough — and a self-hosted Docker package (AGPL-3.0) is available too.' },
             { q: 'Does the site use cookies?', a: 'No. The site sets no cookies and loads no usage analytics.' },
           ] : [
             { q: 'Werden meine Dateien hochgeladen?', a: 'Nein. Jede Datei wird lokal auf deinem Gerät per WebAssembly und Browser-APIs verarbeitet. Hochgeladen: 0 KB.' },
             { q: 'Funktioniert WITHOUT. offline?', a: 'Ja, nach dem ersten vollständigen Besuch. Große KI-Modelle (OCR, Whisper, Hochskalieren) laden erst nach Start und bleiben lokal im Cache.' },
-            { q: 'Brauche ich eine App oder ein Konto?', a: 'Nein. Ein moderner Browser reicht — zusätzlich gibt es die native iOS-App und das Self-Hosted-Docker-Paket.' },
+            { q: 'Brauche ich eine App oder ein Konto?', a: 'Nein. Ein moderner Browser reicht — zusätzlich gibt es das Self-Hosted-Docker-Paket (AGPL-3.0).' },
             { q: 'Setzt die Seite Cookies?', a: 'Nein. Die Seite setzt keine Cookies und lädt keine Nutzungsanalyse.' },
           ])}
         </main>
@@ -1637,8 +1637,8 @@ function renderPricing(): void {
   const imprint = english ? '/en/imprint/' : '/impressum/'
   const title = english ? 'Pricing & Self-Hosting | WITHOUT.' : 'Preise & Self-Hosting | WITHOUT.'
   const meta = english
-    ? 'Free web toolbox, one-time native iOS app, turnkey self-hosted Docker compliance package and static zero-cookie sponsorships.'
-    : 'Kostenlose Web-Werkzeuge, native iOS-App als Einmalkauf, Self-Hosted-Docker-Paket für Teams sowie statische Sponsorenplätze.'
+    ? 'Open-source AGPL-3.0 web toolbox, turnkey self-hosted Docker commercial license and static zero-cookie sponsorships.'
+    : 'Open-Source-Web-Werkzeuge (AGPL-3.0), Self-Hosted-Docker-Paket für Teams sowie statische Sponsorenplätze.'
   setMetadata(title, meta, paths)
   const support = donationHref(locale)
   const contactHref = contactEmailHref(english ? 'WITHOUT. License / Sponsorship' : 'WITHOUT. Lizenz / Sponsoring', imprint)
@@ -1671,22 +1671,6 @@ function renderPricing(): void {
               <li>${english ? 'Universal Drop Anything instant router' : 'Universeller Drop-Anything-Sofortrouter'}</li>
             </ul>
             <a class="btn ghost tier-cta" href="${home}">${english ? 'Open web tools' : 'Werkzeuge öffnen'}</a>
-          </article>
-
-          <article class="pricing-tier" id="ios">
-            <span class="tier-badge">${english ? 'Native App' : 'Native App'}</span>
-            <h2>${english ? 'WITHOUT. for iOS' : 'WITHOUT. für iOS'}</h2>
-            <div class="tier-price"><strong>${english ? 'One-time' : 'Einmalkauf'}</strong><span>${english ? 'No subscription' : 'Kein Abo'}</span></div>
-            <p class="tier-desc">${english
-              ? 'Native offline Swift toolbox built for iPhone & iPad with full Apple ecosystem integration.'
-              : 'Native Offline-Swift-App für iPhone & iPad mit voller Integration ins Apple-System.'}</p>
-            <ul class="tier-list">
-              <li>${english ? '58+ native offline tools on device' : '58+ native Offline-Werkzeuge auf dem Gerät'}</li>
-              <li>${english ? 'Apple Vision Neural Engine background removal' : 'Apple-Vision-Freistellung über Neural Engine'}</li>
-              <li>${english ? 'iOS Share Sheet & Apple Shortcuts actions' : 'iOS-Teilen-Menü & Apple-Kurzbefehle'}</li>
-              <li>${english ? 'Works in Airplane Mode from day one' : 'Vom ersten Tag an im Flugmodus nutzbar'}</li>
-            </ul>
-            <a class="btn ghost tier-cta" href="${escapeHtml(contactHref)}">${english ? 'Join iOS launch waitlist' : 'Auf iOS-Warteliste setzen'}</a>
           </article>
 
           <article class="pricing-tier pricing-tier--featured" id="enterprise">

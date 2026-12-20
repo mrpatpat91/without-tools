@@ -980,8 +980,8 @@
       "en": "/en/remove-background/"
     },
     "description": {
-      "de": "Personen lokal im Browser freistellen und als transparentes PNG speichern (332 KB Apache-2.0-Modell, kein Upload). Für beliebige Objekte nutzt die native iOS-App Apples Vision-Framework.",
-      "en": "Cut out people locally in your browser and export a transparent PNG (332 KB Apache-2.0 model, zero upload). Native iOS Apple Vision also handles arbitrary objects."
+      "de": "Personen lokal im Browser freistellen und als transparentes PNG speichern (332 KB Apache-2.0-Modell, kein Upload).",
+      "en": "Cut out people locally in your browser and export a transparent PNG (332 KB Apache-2.0 model, zero upload)."
     },
     "synonyms": {
       "de": [],
@@ -1014,8 +1014,8 @@
     "status": "ready",
     "ui": {
       "note": {
-        "de": "Personen (100 % lokal): Läuft mit dem geprüften 332-KB-Apache-2.0-Modell direkt im Browser als transparentes PNG. Die native iOS-App nutzt zusätzlich Apples Vision-Framework für beliebige Motive.",
-        "en": "People (100% local): Runs the reviewed 332 KB Apache-2.0 model directly in your browser to export a transparent PNG. Native iOS Apple Vision handles arbitrary subjects too."
+        "de": "Personen (100 % lokal): Läuft mit dem geprüften 332-KB-Apache-2.0-Modell direkt im Browser als transparentes PNG.",
+        "en": "People (100% local): Runs the reviewed 332 KB Apache-2.0 model directly in your browser to export a transparent PNG."
       }
     },
     "seo": {
@@ -1035,7 +1035,7 @@
           },
           {
             "q": "Was ist mit Produkten oder beliebigen Objekten?",
-            "a": "Das Web-Modell ist bewusst auf Personen spezialisiert, um schnell und klein zu bleiben. Die native iOS-App nutzt Apples Vision-Framework und stellt auch beliebige Motive frei."
+            "a": "Das lokale Browser-Modell ist bewusst auf Personen spezialisiert, um schnell und mit 332 KB klein zu bleiben. Beliebige Objekte werden im Web derzeit nicht freigestellt."
           },
           {
             "q": "Wird mein Bild hochgeladen?",
@@ -1049,7 +1049,7 @@
           },
           {
             "q": "What about products or arbitrary objects?",
-            "a": "The web model is purposefully scoped to people to stay fast and tiny. The native iOS app uses Apple Vision to isolate arbitrary subjects as well."
+            "a": "The local browser model is purposefully scoped to people to stay fast and tiny (332 KB). Arbitrary objects are not currently isolated in the browser."
           },
           {
             "q": "Is my image uploaded?",
@@ -2295,8 +2295,8 @@
       "en": "/en/sign-pdf/"
     },
     "description": {
-      "de": "Web: Unterschrift zeichnen oder als PNG, JPG oder WebP laden, weißen Hintergrund freistellen, separat als PNG speichern und mit Datum/Ort frei in einer PDF platzieren. iOS: zeichnen oder importieren, vorhandenen Hintergrund/Transparenz beibehalten und als fertige PDF teilen. Einfache elektronische Signatur — keine qualifizierte Signatur.",
-      "en": "Web: draw or import a PNG, JPG or WebP signature, isolate a white background, save it separately as PNG, and freely place it in a PDF with date/location. iOS: draw or import, preserve the existing background/transparency, and share the finished PDF. This is a simple electronic signature, not a qualified one."
+      "de": "Unterschrift zeichnen oder als PNG, JPG oder WebP laden, weißen Hintergrund freistellen, separat als PNG speichern und mit Datum/Ort frei in einer PDF platzieren. Einfache elektronische Signatur — keine qualifizierte Signatur.",
+      "en": "Draw or import a PNG, JPG or WebP signature, isolate a white background, save it separately as PNG, and freely place it in a PDF with date/location. This is a simple electronic signature, not a qualified one."
     },
     "synonyms": {
       "de": [
@@ -2374,8 +2374,8 @@
         "en": "draw · date · location"
       },
       "note": {
-        "de": "Web und iOS: zeichnen oder Bild laden, Unterschrift, optionales Datum und Ort frei platzieren; alles lokal. Nur Web stellt weißen Hintergrund frei und bietet die vorbereitete PNG separat an. iOS behält den Bildhintergrund beziehungsweise vorhandene Transparenz und teilt nur die fertige PDF. Einfache elektronische Signatur — keine qualifizierte Signatur.",
-        "en": "Web and iOS: draw or load an image, then freely place the signature, optional date and location; everything stays local. Only the web isolates a white background and offers the prepared PNG separately. iOS preserves the image background or existing transparency and shares only the finished PDF. This is a simple electronic signature, not a qualified one."
+        "de": "Zeichnen oder Bild laden, weißen Hintergrund freistellen, die vorbereitete PNG separat speichern und Unterschrift, optionales Datum sowie Ort frei in der PDF platzieren — alles lokal. Einfache elektronische Signatur — keine qualifizierte Signatur.",
+        "en": "Draw or load an image, isolate a white background, save the prepared PNG separately, and freely place the signature, optional date and location in the PDF — everything stays local. This is a simple electronic signature, not a qualified one."
       }
     },
     "seo": {
@@ -2395,7 +2395,7 @@
           },
           {
             "q": "Kann ich eine Unterschrift als Bild laden?",
-            "a": "Ja. PNG, JPG oder WebP und PDF dürfen jeweils bis 150 MiB groß sein; die vorbereitete PNG für die Einbettung bis 20 MiB. Im Web wird ein weißer Hintergrund lokal transparent und die vorbereitete Unterschrift kann separat als PNG gespeichert werden. iOS re-encodiert das Bild lokal als frisches sRGB-PNG ohne Quellmetadaten oder eingebettete Profile, behält aber Hintergrund beziehungsweise Transparenz bei und teilt nur die fertige PDF."
+            "a": "Ja. PNG, JPG oder WebP und PDF dürfen jeweils bis 150 MiB groß sein; die vorbereitete PNG für die Einbettung bis 20 MiB. Ein weißer Hintergrund wird lokal transparent und die vorbereitete Unterschrift kann separat als PNG gespeichert werden."
           },
           {
             "q": "Wo und wie groß wird sie im PDF eingesetzt?",
@@ -2409,7 +2409,7 @@
           },
           {
             "q": "Can I load a signature image?",
-            "a": "Yes. PNG, JPG or WebP and the PDF may each be up to 150 MiB; the prepared PNG for embedding may be up to 20 MiB. On the web, a white background is made transparent locally and the prepared signature can be saved separately as PNG. iOS re-encodes the image locally as a fresh sRGB PNG without source metadata or embedded profiles but preserves its background or transparency and shares only the finished PDF."
+            "a": "Yes. PNG, JPG or WebP and the PDF may each be up to 150 MiB; the prepared PNG for embedding may be up to 20 MiB. A white background is made transparent locally and the prepared signature can be saved separately as PNG."
           },
           {
             "q": "Where is it placed and how large is it?",
@@ -3899,8 +3899,8 @@
         "en": "convert between formats"
       },
       "note": {
-        "de": "Web: bis 64 MiB CSV/JSON oder 256 MiB XLSX; höchstens 100 Blätter, 100.000 Zeilen und 256 Spalten je Blatt, 500.000 Zellen/32 MiB Text gesamt, 32.767 Zeichen je Zelle, JSON-Tiefe 64 und 64 MiB Ausgabe. iOS unterstützt nur begrenztes CSV ↔ flaches JSON.",
-        "en": "Web: up to 64 MiB CSV/JSON or 256 MiB XLSX; at most 100 sheets, 100,000 rows and 256 columns per sheet, 500,000 cells/32 MiB text total, 32,767 characters per cell, JSON depth 64, and 64 MiB output. iOS supports only bounded CSV ↔ flat JSON."
+        "de": "Bis 64 MiB CSV/JSON oder 256 MiB XLSX; höchstens 100 Blätter, 100.000 Zeilen und 256 Spalten je Blatt, 500.000 Zellen/32 MiB Text gesamt, 32.767 Zeichen je Zelle, JSON-Tiefe 64 und 64 MiB Ausgabe.",
+        "en": "Up to 64 MiB CSV/JSON or 256 MiB XLSX; at most 100 sheets, 100,000 rows and 256 columns per sheet, 500,000 cells/32 MiB text total, 32,767 characters per cell, JSON depth 64, and 64 MiB output."
       }
     },
     "seo": {
@@ -4432,8 +4432,8 @@
       "en": "/en/voice-memo-to-text/"
     },
     "description": {
-      "de": "Web transkribiert lokal mit Tiny Q5_1; iOS verwendet ausschließlich die verfügbare Apple-On-Device-Spracherkennung in einer ausdrücklich gewählten Sprache, ohne gebündeltes Whisper-/Base-Modell oder Netzwerk-Ausweichweg.",
-      "en": "Web transcribes locally with Tiny Q5_1; iOS uses only available Apple on-device speech recognition in an explicitly selected language, without a bundled Whisper/Base model or network fallback."
+      "de": "Transkribiert Audioaufnahmen lokal im Browser mit Whisper Tiny Q5_1 — ohne Audio-Upload und ohne Netzwerk-Ausweichweg.",
+      "en": "Transcribes audio recordings locally in your browser with Whisper Tiny Q5_1 — zero audio upload and no network fallback."
     },
     "synonyms": {
       "de": [
@@ -4499,8 +4499,8 @@
     "status": "ready",
     "ui": {
       "note": {
-        "de": "Web: ausschließlich Tiny Q5_1. RIFF/WAV wird bis 1 GiB gestreamt; browser-dekodierte komprimierte Dateien bis 32 MiB, höchstens 5 Minuten und exakt 19.200.000 Byte (19,2 MB / rund 18,31 MiB) Mono-16-kHz-Float32-PCM. iOS: Apple-lesbare Eingabe bis 1 GiB und 5 Minuten, geschützte Vorbereitung in 1-MiB-Blöcken, TXT bis 1 MiB und 10-Minuten-Watchdog; nur verfügbare Apple-On-Device-Erkennung in ausdrücklich gewählter Sprache, kein Base-/Whisper-Modell und kein Netzwerk-Ausweichweg. Kein Audio-Upload.",
-        "en": "Web: Tiny Q5_1 only. RIFF/WAV is streamed up to 1 GiB; browser-decoded compressed files up to 32 MiB, at most 5 minutes and exactly 19,200,000 bytes (19.2 MB / about 18.31 MiB) mono 16 kHz Float32 PCM. iOS: Apple-readable input up to 1 GiB and 5 minutes, protected staging in 1 MiB chunks, TXT up to 1 MiB, and a 10-minute watchdog; available Apple on-device recognition in an explicitly chosen language only, no Base/Whisper model and no network fallback. No audio upload."
+        "de": "Ausschließlich Tiny Q5_1. RIFF/WAV wird bis 1 GiB gestreamt; browser-dekodierte komprimierte Dateien bis 32 MiB, höchstens 5 Minuten und exakt 19.200.000 Byte (19,2 MB / rund 18,31 MiB) Mono-16-kHz-Float32-PCM. Kein Audio-Upload.",
+        "en": "Tiny Q5_1 only. RIFF/WAV is streamed up to 1 GiB; browser-decoded compressed files up to 32 MiB, at most 5 minutes and exactly 19,200,000 bytes (19.2 MB / about 18.31 MiB) mono 16 kHz Float32 PCM. No audio upload."
       }
     },
     "seo": {
@@ -4516,11 +4516,11 @@
         "de": [
           {
             "q": "Welche Erkennung läuft auf den Plattformen?",
-            "a": "Im Web ausschließlich Tiny Q5_1. iOS bündelt kein Whisper- oder Base-Modell und verwendet nur die auf dem Gerät verfügbare Apple-On-Device-Erkennung für eine ausdrücklich gewählte Sprache."
+            "a": "Ausschließlich Whisper Tiny Q5_1, lokal im Browser ohne Audio-Upload."
           },
           {
             "q": "Welche Sprachmemo-Grenzen gelten?",
-            "a": "Web: RIFF/WAV wird bis 1 GiB gestreamt; browser-dekodierte komprimierte Dateien sind auf 32 MiB, die Dauer auf 5 Minuten und das dekodierte PCM auf exakt 19.200.000 Byte (19,2 MB / rund 18,31 MiB) begrenzt. iOS: Apple-lesbare Eingabe bis 1 GiB und 5 Minuten, 1-MiB-Stagingblöcke, TXT bis 1 MiB und ein 10-Minuten-Watchdog."
+            "a": "RIFF/WAV wird bis 1 GiB gestreamt; browser-dekodierte komprimierte Dateien sind auf 32 MiB, die Dauer auf 5 Minuten und das dekodierte PCM auf exakt 19.200.000 Byte (19,2 MB / rund 18,31 MiB) begrenzt."
           },
           {
             "q": "Wird das Audio hochgeladen?",
@@ -4530,11 +4530,11 @@
         "en": [
           {
             "q": "Which recognition runs on each platform?",
-            "a": "Tiny Q5_1 only on the web. iOS bundles no Whisper or Base model and uses only Apple on-device recognition available for an explicitly chosen language."
+            "a": "Whisper Tiny Q5_1 only, running locally in your browser with zero audio upload."
           },
           {
             "q": "Which voice-memo limits apply?",
-            "a": "Web: RIFF/WAV is streamed up to 1 GiB; browser-decodable compressed files are capped at 32 MiB, duration at 5 minutes, and decoded PCM at exactly 19,200,000 bytes (19.2 MB / about 18.31 MiB). iOS: Apple-readable input up to 1 GiB and 5 minutes, 1 MiB staging chunks, TXT up to 1 MiB, and a 10-minute watchdog."
+            "a": "RIFF/WAV is streamed up to 1 GiB; browser-decodable compressed files are capped at 32 MiB, duration at 5 minutes, and decoded PCM at exactly 19,200,000 bytes (19.2 MB / about 18.31 MiB)."
           },
           {
             "q": "Is audio uploaded?",
@@ -6028,7 +6028,7 @@
         "de": [
           {
             "q": "Welche Videoformate funktionieren im Web?",
-            "a": "Im Web muss der Browser die Eingabe tatsächlich dekodieren können. Die Datei-Endung allein genügt nicht; MOV wird weder als Eingabe noch als Ausgabe allgemein zugesichert. Die Ausgabe wird lokal neu gerendert und ist nur MP4 oder WebM, wenn die Browserlaufzeit dieses Format unterstützt. iOS kann zusätzliche native Formate anbieten."
+            "a": "Der Browser muss die Eingabe tatsächlich dekodieren können. Die Datei-Endung allein genügt nicht; MOV wird weder als Eingabe noch als Ausgabe allgemein zugesichert. Die Ausgabe wird lokal neu gerendert und ist nur MP4 oder WebM, wenn die Browserlaufzeit dieses Format unterstützt."
           },
           {
             "q": "Welche genauen Grenzen gelten?",
@@ -6042,7 +6042,7 @@
         "en": [
           {
             "q": "Which video formats work on the web?",
-            "a": "On the web, the browser must actually decode the input; a filename extension is not enough. MOV is not universally promised as either input or output. Output is re-rendered locally and is MP4 or WebM only when the browser runtime supports it. iOS can offer additional native formats."
+            "a": "The browser must actually decode the input; a filename extension is not enough. MOV is not universally promised as either input or output. Output is re-rendered locally and is MP4 or WebM only when the browser runtime supports it."
           },
           {
             "q": "Which exact limits apply?",
@@ -6255,7 +6255,7 @@
         "de": [
           {
             "q": "Welche Videoformate funktionieren im Web?",
-            "a": "Im Web muss der Browser die Eingabe tatsächlich dekodieren können. Die Datei-Endung allein genügt nicht; MOV wird weder als Eingabe noch als Ausgabe allgemein zugesichert. Die Ausgabe wird lokal neu gerendert und ist nur MP4 oder WebM, wenn die Browserlaufzeit dieses Format unterstützt. iOS kann zusätzliche native Formate anbieten."
+            "a": "Der Browser muss die Eingabe tatsächlich dekodieren können. Die Datei-Endung allein genügt nicht; MOV wird weder als Eingabe noch als Ausgabe allgemein zugesichert. Die Ausgabe wird lokal neu gerendert und ist nur MP4 oder WebM, wenn die Browserlaufzeit dieses Format unterstützt."
           },
           {
             "q": "Welche genauen Grenzen gelten?",
@@ -6269,7 +6269,7 @@
         "en": [
           {
             "q": "Which video formats work on the web?",
-            "a": "On the web, the browser must actually decode the input; a filename extension is not enough. MOV is not universally promised as either input or output. Output is re-rendered locally and is MP4 or WebM only when the browser runtime supports it. iOS can offer additional native formats."
+            "a": "The browser must actually decode the input; a filename extension is not enough. MOV is not universally promised as either input or output. Output is re-rendered locally and is MP4 or WebM only when the browser runtime supports it."
           },
           {
             "q": "Which exact limits apply?",
@@ -6351,8 +6351,8 @@
     "status": "ready",
     "ui": {
       "sublabel": {
-        "de": "Web: PCM-WAV · iOS: AAC-M4A",
-        "en": "Web: PCM WAV · iOS: AAC M4A"
+        "de": "M4A oder PCM-WAV",
+        "en": "M4A or PCM WAV"
       },
       "note": {
         "de": "Web: MP4/MOV-AAC wird ohne Neucodierung als M4A kopiert; andere Quellen bis 300 s werden offline zu M4A oder 16-Bit-PCM-WAV dekodiert. Kein Upload.",
@@ -6372,11 +6372,11 @@
         "de": [
           {
             "q": "Welche Ausgabe erhalte ich auf welcher Plattform?",
-            "a": "Das Web-Werkzeug kopiert AAC aus MP4/MOV verlustfrei als M4A und dekodiert andere Quellen offline zu M4A oder 16-Bit-PCM-WAV. iOS speichert die erste Apple-lesbare Tonspur als AAC-M4A. Kein MP3 und kein Upload."
+            "a": "Das Werkzeug kopiert AAC aus MP4/MOV verlustfrei als M4A und dekodiert andere Quellen offline zu M4A oder 16-Bit-PCM-WAV. Kein MP3 und kein Upload."
           },
           {
             "q": "Welche Videogrenzen gelten?",
-            "a": "Web: Rohvideo bis 512 MiB und 300 s, max. 4096 px je Kante / 8.847.360 Pixel; dekodiertes PCM höchstens 115 MiB und WAV höchstens 128 MiB einschließlich Header. iOS: Eingabe bis 512 MiB; erste Apple-lesbare Tonspur höchstens 2 Stunden und 1–8 Kanäle bei 8–192 kHz, AAC-M4A-Ausgabe bis 1 GiB."
+            "a": "Rohvideo bis 512 MiB und 300 s, max. 4096 px je Kante / 8.847.360 Pixel; dekodiertes PCM höchstens 115 MiB und WAV höchstens 128 MiB einschließlich Header."
           },
           {
             "q": "Upload?",
@@ -6386,11 +6386,11 @@
         "en": [
           {
             "q": "Which output do I get on each platform?",
-            "a": "The web tool copies AAC from MP4/MOV losslessly to M4A and decodes other sources offline to M4A or 16-bit PCM WAV. iOS saves the first Apple-readable track as AAC M4A. No MP3 and no upload."
+            "a": "The tool copies AAC from MP4/MOV losslessly to M4A and decodes other sources offline to M4A or 16-bit PCM WAV. No MP3 and no upload."
           },
           {
             "q": "Which video limits apply?",
-            "a": "Web: Raw video up to 512 MiB and 300 s, max 4096 px per edge / 8,847,360 pixels; decoded PCM capped at 115 MiB and WAV at 128 MiB including its header. iOS: input capped at 512 MiB; the first Apple-readable audio track must be at most 2 hours and 1–8 channels at 8–192 kHz, AAC M4A up to 1 GiB."
+            "a": "Raw video up to 512 MiB and 300 s, max 4096 px per edge / 8,847,360 pixels; decoded PCM capped at 115 MiB and WAV at 128 MiB including its header."
           },
           {
             "q": "Upload?",
@@ -6504,7 +6504,7 @@
         "de": [
           {
             "q": "Welche Videoformate funktionieren im Web?",
-            "a": "Im Web muss der Browser die Eingabe tatsächlich dekodieren können. Die Datei-Endung allein genügt nicht; MOV wird weder als Eingabe noch als Ausgabe allgemein zugesichert. Die Ausgabe wird lokal neu gerendert und ist nur MP4 oder WebM, wenn die Browserlaufzeit dieses Format unterstützt. iOS kann zusätzliche native Formate anbieten."
+            "a": "Der Browser muss die Eingabe tatsächlich dekodieren können. Die Datei-Endung allein genügt nicht; MOV wird weder als Eingabe noch als Ausgabe allgemein zugesichert. Die Ausgabe wird lokal neu gerendert und ist nur MP4 oder WebM, wenn die Browserlaufzeit dieses Format unterstützt."
           },
           {
             "q": "Welche genauen Grenzen gelten?",
@@ -6518,7 +6518,7 @@
         "en": [
           {
             "q": "Which video formats work on the web?",
-            "a": "On the web, the browser must actually decode the input; a filename extension is not enough. MOV is not universally promised as either input or output. Output is re-rendered locally and is MP4 or WebM only when the browser runtime supports it. iOS can offer additional native formats."
+            "a": "The browser must actually decode the input; a filename extension is not enough. MOV is not universally promised as either input or output. Output is re-rendered locally and is MP4 or WebM only when the browser runtime supports it."
           },
           {
             "q": "Which exact limits apply?",
@@ -6645,7 +6645,7 @@
         "de": [
           {
             "q": "Welches Ergebnis liefert das Web-Werkzeug?",
-            "a": "Ein geprüftes animiertes GIF89a ohne Ton, nicht MP4 oder WebM. iOS kann zusätzliche native Ausgaben anbieten."
+            "a": "Ein geprüftes animiertes GIF89a ohne Ton, nicht MP4 oder WebM."
           },
           {
             "q": "Welche genauen Grenzen gelten?",
@@ -6659,7 +6659,7 @@
         "en": [
           {
             "q": "Which result does the web tool produce?",
-            "a": "A verified animated GIF89a without audio, not MP4 or WebM. iOS may offer additional native outputs."
+            "a": "A verified animated GIF89a without audio, not MP4 or WebM."
           },
           {
             "q": "Which exact limits apply?",
@@ -6902,7 +6902,7 @@
         "de": [
           {
             "q": "Welche Videoformate funktionieren im Web?",
-            "a": "Im Web muss der Browser die Eingabe tatsächlich dekodieren können. Die Datei-Endung allein genügt nicht; MOV wird weder als Eingabe noch als Ausgabe allgemein zugesichert. Die Ausgabe wird lokal neu gerendert und ist nur MP4 oder WebM, wenn die Browserlaufzeit dieses Format unterstützt. iOS kann zusätzliche native Formate anbieten."
+            "a": "Der Browser muss die Eingabe tatsächlich dekodieren können. Die Datei-Endung allein genügt nicht; MOV wird weder als Eingabe noch als Ausgabe allgemein zugesichert. Die Ausgabe wird lokal neu gerendert und ist nur MP4 oder WebM, wenn die Browserlaufzeit dieses Format unterstützt."
           },
           {
             "q": "Welche genauen Grenzen gelten?",
@@ -6916,7 +6916,7 @@
         "en": [
           {
             "q": "Which video formats work on the web?",
-            "a": "On the web, the browser must actually decode the input; a filename extension is not enough. MOV is not universally promised as either input or output. Output is re-rendered locally and is MP4 or WebM only when the browser runtime supports it. iOS can offer additional native formats."
+            "a": "The browser must actually decode the input; a filename extension is not enough. MOV is not universally promised as either input or output. Output is re-rendered locally and is MP4 or WebM only when the browser runtime supports it."
           },
           {
             "q": "Which exact limits apply?",
@@ -7024,8 +7024,8 @@
     "status": "ready",
     "ui": {
       "sublabel": {
-        "de": "Web: WAV + Peak · iOS: AAC-M4A",
-        "en": "Web: WAV + peak · iOS: AAC M4A"
+        "de": "Schneiden · Peak · WAV",
+        "en": "Trim · peak · WAV"
       },
       "note": {
         "de": "Web: OfflineAudioContext ohne Echtzeit-Wiedergabe; Export als 16-Bit-PCM-WAV oder M4A (bei WebCodecs-Audio-Encoding). Bis 256 MiB und 300 s.",
@@ -7038,18 +7038,18 @@
         "en": "Convert, trim and normalize audio locally | WITHOUT."
       },
       "description": {
-        "de": "Web schneidet oder normalisiert lokal zu PCM-WAV; iOS schneidet optional zu AAC-M4A, ohne Normalisierung oder Formatwahl. Kein Datei-Upload.",
-        "en": "Web trims or normalizes locally to PCM WAV; iOS optionally trims to AAC M4A, without normalization or format choice. No file upload."
+        "de": "Schneidet oder normalisiert Audio lokal im Browser zu 16-Bit-PCM-WAV. Kein Datei-Upload.",
+        "en": "Trims or normalizes audio locally in your browser to 16-bit PCM WAV. No file upload."
       },
       "faq": {
         "de": [
           {
             "q": "Welche Verarbeitung gibt es auf welcher Plattform?",
-            "a": "Web: Schneiden oder Peak-Normalisierung auf −1 dBFS, Ausgabe ausschließlich als 16-Bit-PCM-WAV. iOS: optionales Schneiden der ersten Apple-lesbaren Tonspur, Ausgabe ausschließlich als AAC-M4A; keine Normalisierung, Formatwahl, MP3- oder WAV-Ausgabe."
+            "a": "Schneiden oder Peak-Normalisierung auf −1 dBFS, Ausgabe ausschließlich als 16-Bit-PCM-WAV."
           },
           {
             "q": "Welche Audiogrenzen gelten?",
-            "a": "Web: Eingabe bis 256 MiB und 300 Sekunden; der dekodierte/verarbeitete PCM- und WAV-Pfad hat höchstens 2 Kanäle bei 48 kHz, 115 MiB PCM und 128 MiB WAV. iOS: Eingabe bis 256 MiB und 2 Stunden; die erste Eingabespur muss 1–8 Kanäle bei 8–192 kHz haben, die AAC-M4A-Ausgabe darf 512 MiB erreichen und muss diese Quellparameter nicht erhalten."
+            "a": "Eingabe bis 256 MiB und 300 Sekunden; der dekodierte/verarbeitete PCM- und WAV-Pfad hat höchstens 2 Kanäle bei 48 kHz, 115 MiB PCM und 128 MiB WAV."
           },
           {
             "q": "Wird Audio hochgeladen?",
@@ -7059,11 +7059,11 @@
         "en": [
           {
             "q": "Which processing is available on each platform?",
-            "a": "Web: trimming or peak normalization to −1 dBFS, output as 16-bit PCM WAV only. iOS: optional trimming of the first Apple-readable track, output as AAC M4A only; no normalization, format choice, MP3, or WAV output."
+            "a": "Trimming or peak normalization to −1 dBFS, output as 16-bit PCM WAV only."
           },
           {
             "q": "Which audio limits apply?",
-            "a": "Web: input up to 256 MiB and 300 seconds; the decoded/processed PCM and WAV path has at most 2 channels at 48 kHz, 115 MiB PCM, and 128 MiB WAV. iOS: input up to 256 MiB and 2 hours; the first input track must have 1–8 channels at 8–192 kHz, AAC M4A output may reach 512 MiB, and need not preserve those source parameters."
+            "a": "Input up to 256 MiB and 300 seconds; the decoded/processed PCM and WAV path has at most 2 channels at 48 kHz, 115 MiB PCM, and 128 MiB WAV."
           },
           {
             "q": "Is audio uploaded?",
